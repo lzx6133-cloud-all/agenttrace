@@ -12,9 +12,23 @@ $ agenttrace classify --trace examples/react_loop.json --json
   "source": "rule",
   "confidence": 0.94,
   "evidence": ["连续 5 次相同 (tool, args) 调用"],
-  "rationale": "同一动作与同一参数连续重复，没有产生新信息。"
+  "rationale": "同一动作与同一参数连续重复，没有产生新信息。",
+  "features": { "...": "触发该判定的特征明细" }
 }
 ```
+
+## 项目状态
+
+| 部分 | 状态 |
+|---|---|
+| 轨迹 schema、七类体系、规则层（5 类）、judge 与 kappa 门禁 | ✅ 完成 |
+| 评测与报告链路、`make report` 一键复现、300 条中文用例集 | ✅ 完成 |
+| 真实 Agent 轨迹采集（Langfuse 导出 → 归因） | ⏳ 进行中 |
+| 150 条**人工**标注集（当前为构造的参考标注） | ⏳ 进行中 |
+| LLM-judge 后端在真实标注上的 kappa 校准 | ⏳ 进行中 |
+
+> 报告中的失败分布基于仓库内**构造**的重放轨迹，用于验证归因链路是否自洽；
+> 在完成真实采集与人工标注之前，这些百分比不构成对任何真实项目的质量结论。
 
 ## 七类失败
 
@@ -35,7 +49,7 @@ $ agenttrace classify --trace examples/react_loop.json --json
 > 标注集是按七类失败模式**构造**的 150 条参考标注（`annotator=reference-annotation`），
 > 用途是验证规则层与 judge 的判定一致性，**不是**真实流量上的分布估计。
 
-标注集 150 条（人工按上述七类 + `pass` 标注，含刻意构造的难例）：
+标注集 150 条（按七类 + `pass` 构造，含刻意设置的难例：数字复用、约束口语化、同义单位）：
 
 | 类型 | support | precision | recall | F1 |
 |---|---:|---:|---:|---:|
