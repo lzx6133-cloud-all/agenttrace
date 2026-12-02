@@ -1,0 +1,9 @@
+{
+  "source": "holdout",
+  "purpose": "20 条未参与规则调试的任务，用于检查规则是否围着 c13/c15/c30 过拟合",
+  "caveat": "由同一作者设计并跑，不是第三方盲标，不构成泛化证明。",
+  "model": "qwen-plus",
+  "collected_at": "2026-12-02T14:20:42+00:00",
+  "n_traces": 20,
+  "elapsed_sec": 112.5
+}
