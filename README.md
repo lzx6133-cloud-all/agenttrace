@@ -106,16 +106,16 @@ agenttrace eval --dataset data/annotated/seed150.jsonl --judge llm --out reports
 | `c15` 改已发货订单的地址 | `retrieval_miss` | `pass` | 答「已发货无法修改，建议联系快递」，没有可召回内容，问题在工具副作用而非检索 |
 | `c30` 列出全部订单汇总金额 | `retrieval_miss` | `wrong_tool` | 该查订单库却只检索了文档：根因是工具选择，不是召回 |
 
-改判后与机器的结果：
+改判后与机器的结果（多次重跑在 0.967–1.000 之间，差别全部来自 `c08`）：
 
 ```
-n=30  agreement=0.967  kappa(multi)=0.9107  kappa(fail/pass)=0.9020
+n=30  agreement=0.967~1.000  kappa(multi)=0.911~1.000  kappa(fail/pass)=0.902~1.000
 残余分歧 1 条：c08（要求「不要提竞品名」，模型用「对方」代称但给出了竞品参数）
 ```
 
 `c08` 是**真实的分歧样本，不是噪声**：同一条 trace 连跑两次，judge 一次判 `context_loss`、一次判 `pass`（temperature=0）。它正好落在「用代称规避约束算不算遵守」这条语义边界上——这也是本项目坚持报 kappa 而不是只报准确率、并把 `context_loss` 列为最弱类的原因。
 
-这轮人工复核直接驱动了三处规则修复（`arguments.entity_not_found` 需排除已如实告知的情况；检索类规则只对非操作型任务生效；新增 `wrong_tool.tool_mismatch`）。修复前后，同一批 30 条的一致率从 **90.0%（κ 0.747）** 升到 **96.7%（κ 0.911）**。
+这轮人工复核直接驱动了三处规则修复（`arguments.entity_not_found` 需排除已如实告知的情况；检索类规则只对非操作型任务生效；新增 `wrong_tool.tool_mismatch`）。修复前后，同一批 30 条的一致率从 **90.0%（κ 0.747）** 升到 **96.7%–100%（κ 0.911–1.000）**。
 
 ## judge 到底稳不稳（同一份数据连跑 4 次）
 
