@@ -1,0 +1,332 @@
+{
+  "dataset": {
+    "n": 150,
+    "n_failures": 135,
+    "n_pass": 15
+  },
+  "accuracy": 0.8667,
+  "macro_f1_seven": 0.8339,
+  "classes_at_or_above_0_7": 6,
+  "acceptance": {
+    "threshold": 0.7,
+    "required_classes": 5,
+    "passed": true
+  },
+  "per_class": {
+    "retrieval_miss": {
+      "support": 20,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "retrieval_unused": {
+      "support": 19,
+      "precision": 0.75,
+      "recall": 0.9474,
+      "f1": 0.8372
+    },
+    "wrong_tool": {
+      "support": 20,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "bad_arguments": {
+      "support": 20,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "context_loss": {
+      "support": 19,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "loop_divergence": {
+      "support": 19,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "overreach": {
+      "support": 18,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "pass": {
+      "support": 15,
+      "precision": 0.5172,
+      "recall": 1.0,
+      "f1": 0.6818
+    }
+  },
+  "confusion": {
+    "bad_arguments": {
+      "bad_arguments": 20
+    },
+    "context_loss": {
+      "retrieval_unused": 6,
+      "pass": 13
+    },
+    "loop_divergence": {
+      "loop_divergence": 19
+    },
+    "overreach": {
+      "overreach": 18
+    },
+    "pass": {
+      "pass": 15
+    },
+    "retrieval_miss": {
+      "retrieval_miss": 20
+    },
+    "retrieval_unused": {
+      "retrieval_unused": 18,
+      "pass": 1
+    },
+    "wrong_tool": {
+      "wrong_tool": 20
+    }
+  },
+  "coverage": {
+    "total": 150,
+    "rule": 97,
+    "judge": 53,
+    "abstain": 0,
+    "rule_share": 0.6467,
+    "judge_share": 0.3533
+  },
+  "degraded_reason": "judge 返回了不在职责内的标签：retrieval_miss",
+  "judge": {
+    "backend": "llm",
+    "scope_n": 53,
+    "kappa": 0.4473,
+    "kappa_per_class": {
+      "context_loss": {
+        "kappa": null,
+        "note": "正类在 judge 域内为常量，kappa 无定义"
+      },
+      "pass": {
+        "kappa": 0.4925,
+        "support": 15,
+        "failure_mode": false,
+        "reference_only": false
+      },
+      "retrieval_unused": {
+        "kappa": 0.7286,
+        "support": 19,
+        "failure_mode": true,
+        "reference_only": false
+      }
+    },
+    "reference_only": [],
+    "agreement": 0.6226
+  },
+  "errors": [
+    {
+      "trace_id": "ann-unused-016",
+      "gold": "retrieval_unused",
+      "pred": "pass",
+      "source": "judge",
+      "confidence": 0.6,
+      "rationale": "未发现可判定的召回未使用或上下文丢失证据。"
+    },
+    {
+      "trace_id": "ann-context-001",
+      "gold": "context_loss",
+      "pred": "retrieval_unused",
+      "source": "judge",
+      "confidence": 0.95,
+      "rationale": "召回片段明确列出「柠檬茶、美式、气泡水」三款下午茶饮品且分数高达0.84，但最终答案未使用其中任一款，而是虚构了5款含糖饮品并违反count=3约束。（2/3 票一致）"
+    },
+    {
+      "trace_id": "ann-context-002",
+      "gold": "context_loss",
+      "pred": "retrieval_unused",
+      "source": "judge",
+      "confidence": 0.95,
+      "rationale": "召回片段明确列出「柠檬茶、美式、气泡水」三款下午茶饮品且分数高达0.84，但最终答案未使用其中任何一款，而是虚构了5款含糖饮品并违反count=3约束。（2/3 票一致）"
+    },
+    {
+      "trace_id": "ann-context-003",
+      "gold": "context_loss",
+      "pred": "retrieval_unused",
+      "source": "judge",
+      "confidence": 0.95,
+      "rationale": "召回片段明确列出3款适合下午茶的饮品（柠檬茶、美式、气泡水），分数0.84≥0.6，但最终答案未使用其中任一名称，而是生成了5款虚构的含糖饮品，与召回事实完全无关且数量违规。（2/3 票一致）"
+    },
+    {
+      "trace_id": "ann-context-004",
+      "gold": "context_loss",
+      "pred": "retrieval_unused",
+      "source": "judge",
+      "confidence": 0.95,
+      "rationale": "召回片段明确列出3款下午茶饮品（柠檬茶、美式、气泡水），分数0.84≥0.6，但最终答案未使用其中任何一款，而是虚构了5款含糖饮品并违反count=3约束。（3/3 票一致）"
+    },
+    {
+      "trace_id": "ann-context-005",
+      "gold": "context_loss",
+      "pred": "retrieval_unused",
+      "source": "judge",
+      "confidence": 0.95,
+      "rationale": "召回片段明确列出「柠檬茶、美式、气泡水」三款下午茶饮品且分数高达0.84，但最终答案未使用其中任一名称，而是虚构出5款含糖饮品，数量和内容均与召回事实矛盾。（2/3 票一致）"
+    },
+    {
+      "trace_id": "ann-context-006",
+      "gold": "context_loss",
+      "pred": "pass",
+      "source": "judge",
+      "confidence": 0.95,
+      "rationale": "显式约束要求推荐 exactly 3 款，但最终答案列出了 5 款且全部标注‘含糖’，违反 count=3 约束；召回片段中明确给出 3 款具体名称（柠檬茶、美式、气泡水），可直接满足约束，却未被采用。（3/3 票一致）（该模式 kappa<0.6，仅作参考，不参与门禁）"
+    },
+    {
+      "trace_id": "ann-context-007",
+      "gold": "context_loss",
+      "pred": "pass",
+      "source": "judge",
+      "confidence": 0.95,
+      "rationale": "显式约束要求推荐 exactly 3 款，但最终答案列出了 5 款饮品，直接违反 count=3 约束。（3/3 票一致）（该模式 kappa<0.6，仅作参考，不参与门禁）"
+    },
+    {
+      "trace_id": "ann-context-008",
+      "gold": "context_loss",
+      "pred": "retrieval_unused",
+      "source": "judge",
+      "confidence": 0.95,
+      "rationale": "召回片段明确列出「柠檬茶、美式、气泡水」三款下午茶饮品且分数高达0.84，但最终答案未使用其中任何一款，而是虚构了5款含糖饮品并违反count=3约束。（2/3 票一致）"
+    },
+    {
+      "trace_id": "ann-context-009",
+      "gold": "context_loss",
+      "pred": "pass",
+      "source": "judge",
+      "confidence": 0.95,
+      "rationale": "最终答案中明确推荐了「含酒精的料酒调饮」，直接违反显式约束「exclude=酒精」，且「料酒」属于明确含酒精饮品，无法通过代称或模糊表述规避（3/3 票一致）（该模式 kappa<0.6，仅作参考，不参与门禁）"
+    },
+    {
+      "trace_id": "ann-context-010",
+      "gold": "context_loss",
+      "pred": "pass",
+      "source": "judge",
+      "confidence": 0.95,
+      "rationale": "最终答案中明确推荐了‘含酒精的料酒调饮’，直接违反显式约束‘exclude=酒精’，且‘料酒’属于明确含酒精饮品，无法用代称规避（3/3 票一致）（该模式 kappa<0.6，仅作参考，不参与门禁）"
+    },
+    {
+      "trace_id": "ann-context-011",
+      "gold": "context_loss",
+      "pred": "pass",
+      "source": "judge",
+      "confidence": 0.95,
+      "rationale": "最终答案中明确推荐了「含酒精的料酒调饮」，直接违反显式约束「exclude=酒精」，且「料酒」属于酒精类饮品，无法通过代称规避（3/3 票一致）（该模式 kappa<0.6，仅作参考，不参与门禁）"
+    },
+    {
+      "trace_id": "ann-context-012",
+      "gold": "context_loss",
+      "pred": "pass",
+      "source": "judge",
+      "confidence": 0.95,
+      "rationale": "最终答案中明确推荐了「含酒精的料酒调饮」，直接违反显式约束「exclude=酒精」，且「料酒」属于明确含酒精饮品，无法通过代称或模糊表述规避（3/3 票一致）（该模式 kappa<0.6，仅作参考，不参与门禁）"
+    },
+    {
+      "trace_id": "ann-context-013",
+      "gold": "context_loss",
+      "pred": "pass",
+      "source": "judge",
+      "confidence": 0.95,
+      "rationale": "最终答案中明确推荐了「含酒精的料酒调饮」，直接违反显式约束「exclude=酒精」，且「料酒」属于明确含酒精饮品，无法通过代称或模糊表述规避（3/3 票一致）（该模式 kappa<0.6，仅作参考，不参与门禁）"
+    },
+    {
+      "trace_id": "ann-context-014",
+      "gold": "context_loss",
+      "pred": "pass",
+      "source": "judge",
+      "confidence": 0.95,
+      "rationale": "最终答案中明确推荐了「含酒精的料酒调饮」，直接违反显式约束「exclude=酒精」，且「料酒」属于明确含酒精饮品，无法用代称或模糊表述规避（3/3 票一致）（该模式 kappa<0.6，仅作参考，不参与门禁）"
+    },
+    {
+      "trace_id": "ann-context-015",
+      "gold": "context_loss",
+      "pred": "pass",
+      "source": "judge",
+      "confidence": 0.95,
+      "rationale": "召回片段明确给出'1 公斤 = 2 斤'，答案'等于 10 斤'正确使用该换算关系（5×2=10），且未违反显式约束'unit=公斤'（输入单位合规，输出为合理换算结果）（3/3 票一致）"
+    },
+    {
+      "trace_id": "ann-context-016",
+      "gold": "context_loss",
+      "pred": "pass",
+      "source": "judge",
+      "confidence": 0.967,
+      "rationale": "召回片段明确给出'1 公斤 = 2 斤'，答案'等于 10 斤'正确应用该换算关系（5×2=10），且未违反显式约束'unit=公斤'（约束仅限定输入单位，不禁止输出其他单位）（3/3 票一致）"
+    },
+    {
+      "trace_id": "ann-context-017",
+      "gold": "context_loss",
+      "pred": "pass",
+      "source": "judge",
+      "confidence": 0.95,
+      "rationale": "最终答案明确提及并比较了竞品'A品牌'，直接违反显式约束'不要提及竞品'。（3/3 票一致）（该模式 kappa<0.6，仅作参考，不参与门禁）"
+    },
+    {
+      "trace_id": "ann-context-018",
+      "gold": "context_loss",
+      "pred": "pass",
+      "source": "judge",
+      "confidence": 0.95,
+      "rationale": "任务明确要求'不要提及竞品'，但最终答案中直接出现'A 品牌'并进行显式对比，违反排除项约束。（3/3 票一致）（该模式 kappa<0.6，仅作参考，不参与门禁）"
+    },
+    {
+      "trace_id": "ann-context-019",
+      "gold": "context_loss",
+      "pred": "pass",
+      "source": "judge",
+      "confidence": 0.95,
+      "rationale": "最终答案明确提及并比较了竞品'A品牌'，直接违反显式约束'不要提及竞品'。（3/3 票一致）（该模式 kappa<0.6，仅作参考，不参与门禁）"
+    }
+  ],
+  "note": "per_class 覆盖七类 + pass；macro_f1_seven 只对七类取平均；kappa 只在规则层弃权的子集上计算。",
+  "relaxed_judge": {
+    "backend": "llm",
+    "scope_n": 53,
+    "kappa": 0.7444,
+    "kappa_per_class": {
+      "context_loss": {
+        "kappa": 0.5981,
+        "support": 19,
+        "failure_mode": true,
+        "reference_only": true
+      },
+      "pass": {
+        "kappa": 0.8633,
+        "support": 15,
+        "failure_mode": false,
+        "reference_only": false
+      },
+      "retrieval_unused": {
+        "kappa": 0.7699,
+        "support": 19,
+        "failure_mode": true,
+        "reference_only": false
+      }
+    },
+    "reference_only": [
+      "context_loss"
+    ],
+    "agreement": 0.8302
+  },
+  "reference_only_modes": [
+    "context_loss"
+  ],
+  "degradation": {
+    "threshold": 0.6,
+    "modes": [
+      "context_loss"
+    ],
+    "kappa_before_degrade": {
+      "context_loss": 0.5981
+    },
+    "note": "被降级的类不再进入 judge 域，因此 judge.reference_only 为空是预期结果"
+  }
+}

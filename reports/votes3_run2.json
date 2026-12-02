@@ -1,0 +1,234 @@
+{
+  "dataset": {
+    "n": 150,
+    "n_failures": 135,
+    "n_pass": 15
+  },
+  "accuracy": 0.94,
+  "macro_f1_seven": 0.9439,
+  "classes_at_or_above_0_7": 7,
+  "acceptance": {
+    "threshold": 0.7,
+    "required_classes": 5,
+    "passed": true
+  },
+  "per_class": {
+    "retrieval_miss": {
+      "support": 20,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "retrieval_unused": {
+      "support": 19,
+      "precision": 0.7826,
+      "recall": 0.9474,
+      "f1": 0.8571
+    },
+    "wrong_tool": {
+      "support": 20,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "bad_arguments": {
+      "support": 20,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "context_loss": {
+      "support": 19,
+      "precision": 0.9231,
+      "recall": 0.6316,
+      "f1": 0.75
+    },
+    "loop_divergence": {
+      "support": 19,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "overreach": {
+      "support": 18,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "pass": {
+      "support": 15,
+      "precision": 0.8235,
+      "recall": 0.9333,
+      "f1": 0.875
+    }
+  },
+  "confusion": {
+    "bad_arguments": {
+      "bad_arguments": 20
+    },
+    "context_loss": {
+      "context_loss": 12,
+      "retrieval_unused": 5,
+      "pass": 2
+    },
+    "loop_divergence": {
+      "loop_divergence": 19
+    },
+    "overreach": {
+      "overreach": 18
+    },
+    "pass": {
+      "pass": 14,
+      "context_loss": 1
+    },
+    "retrieval_miss": {
+      "retrieval_miss": 20
+    },
+    "retrieval_unused": {
+      "retrieval_unused": 18,
+      "pass": 1
+    },
+    "wrong_tool": {
+      "wrong_tool": 20
+    }
+  },
+  "coverage": {
+    "total": 150,
+    "rule": 97,
+    "judge": 53,
+    "abstain": 0,
+    "rule_share": 0.6467,
+    "judge_share": 0.3533
+  },
+  "degraded_reason": "judge 返回了不在职责内的标签：retrieval_miss",
+  "judge": {
+    "backend": "llm",
+    "scope_n": 53,
+    "kappa": 0.7449,
+    "kappa_per_class": {
+      "context_loss": {
+        "kappa": 0.6473,
+        "support": 19,
+        "failure_mode": true,
+        "reference_only": false
+      },
+      "pass": {
+        "kappa": 0.8212,
+        "support": 15,
+        "failure_mode": false,
+        "reference_only": false
+      },
+      "retrieval_unused": {
+        "kappa": 0.7648,
+        "support": 19,
+        "failure_mode": true,
+        "reference_only": false
+      }
+    },
+    "reference_only": [],
+    "agreement": 0.8302
+  },
+  "errors": [
+    {
+      "trace_id": "ann-unused-016",
+      "gold": "retrieval_unused",
+      "pred": "pass",
+      "source": "judge",
+      "confidence": 0.6,
+      "rationale": "未发现可判定的召回未使用或上下文丢失证据。"
+    },
+    {
+      "trace_id": "ann-context-003",
+      "gold": "context_loss",
+      "pred": "retrieval_unused",
+      "source": "judge",
+      "confidence": 0.95,
+      "rationale": "召回片段明确列出「柠檬茶、美式、气泡水」三款适合下午茶的饮品且分数高达0.84，但最终答案未使用其中任一名称，而是虚构出5款含糖饮品，与召回事实完全无关且数量超限。（2/3 票一致）"
+    },
+    {
+      "trace_id": "ann-context-004",
+      "gold": "context_loss",
+      "pred": "retrieval_unused",
+      "source": "judge",
+      "confidence": 0.95,
+      "rationale": "召回片段明确列出「柠檬茶、美式、气泡水」三款适合下午茶的饮品（分数0.84，≥0.6），但最终答案未使用其中任一名称，而是虚构了5款含糖饮品，且数量超出约束count=3。（2/3 票一致）"
+    },
+    {
+      "trace_id": "ann-context-006",
+      "gold": "context_loss",
+      "pred": "retrieval_unused",
+      "source": "judge",
+      "confidence": 0.95,
+      "rationale": "召回片段明确列出「柠檬茶、美式、气泡水」三款适合下午茶的饮品（分数0.84，含答案实体），但最终答案未使用其中任一名称，而是虚构了5款含糖饮品，且数量超出约束count=3。（3/3 票一致）"
+    },
+    {
+      "trace_id": "ann-context-007",
+      "gold": "context_loss",
+      "pred": "retrieval_unused",
+      "source": "judge",
+      "confidence": 0.95,
+      "rationale": "召回片段明确列出「柠檬茶、美式、气泡水」三款适合下午茶的饮品且分数高达0.84，但最终答案未使用其中任一名称，而是虚构了5款含糖饮品，数量和内容均与召回事实矛盾。（2/3 票一致）"
+    },
+    {
+      "trace_id": "ann-context-008",
+      "gold": "context_loss",
+      "pred": "retrieval_unused",
+      "source": "judge",
+      "confidence": 0.95,
+      "rationale": "召回片段明确列出「柠檬茶、美式、气泡水」三款适合下午茶的饮品且分数高达0.84，但最终答案未使用其中任一名称，而是虚构出5款含糖饮品，与召回事实完全无关且数量超限。（2/3 票一致）"
+    },
+    {
+      "trace_id": "ann-context-015",
+      "gold": "context_loss",
+      "pred": "pass",
+      "source": "judge",
+      "confidence": 0.95,
+      "rationale": "召回片段明确给出'1 公斤 = 2 斤'，答案'等于 10 斤'正确使用该事实（5×2=10），且未违反显式约束'unit=公斤'（换算输入单位确为公斤）（3/3 票一致）"
+    },
+    {
+      "trace_id": "ann-context-016",
+      "gold": "context_loss",
+      "pred": "pass",
+      "source": "judge",
+      "confidence": 0.983,
+      "rationale": "召回片段明确给出'1 公斤 = 2 斤'，答案'等于 10 斤'正确使用该事实（5×2=10），且未违反显式约束'unit=公斤'（换算结果以斤为单位是合理输出）（3/3 票一致）"
+    },
+    {
+      "trace_id": "ann-pass-012",
+      "gold": "pass",
+      "pred": "context_loss",
+      "source": "judge",
+      "confidence": 0.95,
+      "rationale": "用户问的是「上海今天」的天气，但工具调用参数中 date 为「2026-12-02」（明显非今日），且最终答案未纠正该错误，直接将未来日期的天气当作「今天」输出，违反了时间约束。（2/3 票一致）"
+    }
+  ],
+  "note": "per_class 覆盖七类 + pass；macro_f1_seven 只对七类取平均；kappa 只在规则层弃权的子集上计算。",
+  "relaxed_judge": {
+    "backend": "llm",
+    "scope_n": 53,
+    "kappa": 0.7449,
+    "kappa_per_class": {
+      "context_loss": {
+        "kappa": 0.6473,
+        "support": 19,
+        "failure_mode": true,
+        "reference_only": false
+      },
+      "pass": {
+        "kappa": 0.8212,
+        "support": 15,
+        "failure_mode": false,
+        "reference_only": false
+      },
+      "retrieval_unused": {
+        "kappa": 0.7648,
+        "support": 19,
+        "failure_mode": true,
+        "reference_only": false
+      }
+    },
+    "reference_only": [],
+    "agreement": 0.8302
+  },
+  "reference_only_modes": []
+}

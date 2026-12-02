@@ -159,10 +159,85 @@ def from_generic(obj: dict[str, Any]) -> Trace:
     return Trace.model_validate(data)
 
 
+def from_langgraph(obj: dict[str, Any]) -> Trace:
+    """LangGraph / LangChain 消息流：Human → AIMessage(tool_calls) → ToolMessage → AIMessage。
+
+    与 OpenAI 格式的区别：工具调用的结果在独立的 ToolMessage 上（用 tool_call_id 配对），
+    且框架不提供检索分数 —— 所以 retrieval 留空，检索类判断只能靠 judge。
+    """
+    raw_messages = obj.get("messages") or []
+    task = str(obj.get("task") or "")
+    calls: list[ToolCall] = []
+    pending: dict[str, ToolCall] = {}
+    final = ""
+    turns: list[Turn] = []
+
+    for m in raw_messages:
+        if not isinstance(m, dict):
+            continue
+        kind = str(m.get("type") or m.get("role") or "")
+        content = m.get("content") or ""
+        if not isinstance(content, str):
+            content = str(content)
+        if kind in ("HumanMessage", "human", "user"):
+            task = task or content
+            turns.append(Turn(role="user", content=content))
+        elif kind in ("AIMessage", "ai", "assistant"):
+            tool_calls = m.get("tool_calls") or []
+            if tool_calls:
+                for c in tool_calls:
+                    call = ToolCall(
+                        step=len(calls) + 1,
+                        tool=str(c.get("name") or ""),
+                        arguments=_parse_arguments(c.get("args")),
+                    )
+                    calls.append(call)
+                    if c.get("id"):
+                        pending[str(c["id"])] = call
+                turns.append(Turn(role="assistant", content=content, step=len(calls)))
+            elif content:
+                final = content
+                turns.append(Turn(role="assistant", content=content))
+        elif kind in ("ToolMessage", "tool"):
+            call = pending.pop(str(m.get("tool_call_id") or ""), None)
+            if call is None and calls:
+                call = calls[-1]
+            if call is None:
+                continue
+            call.result = content
+            lowered = content.lower()
+            if any(k in lowered for k in ("不存在", "失败", "错误", "not found", "invalid")):
+                call.status = "error"
+                call.error = content[:200]
+            elif not content.strip():
+                call.status = "empty"
+
+    if not final:
+        final = next((t.content for t in reversed(turns) if t.role == "assistant"), "")
+
+    allowed = obj.get("allowed_tools") or []
+    forbidden = obj.get("forbidden_tools") or []
+    return Trace(
+        trace_id=str(obj.get("task_id") or obj.get("trace_id") or "langgraph-trace"),
+        task=task,
+        messages=turns,
+        tool_calls=calls,
+        retrieval=[],
+        final_answer=final,
+        allowed_tools=[str(x) for x in allowed],
+        forbidden_tools=[str(x) for x in forbidden],
+        metadata={"loader": "langgraph", "retrieval_scores": "unavailable"},
+        source_format="langgraph",
+    )
+
+
 def detect_format(obj: dict[str, Any]) -> str:
     if "observations" in obj:
         return "langfuse"
     messages = obj.get("messages")
+    if isinstance(messages, list) and messages and isinstance(messages[0], dict):
+        if str(messages[0].get("type") or "").endswith("Message"):
+            return "langgraph"
     if isinstance(messages, list) and any(
         isinstance(m, dict) and m.get("tool_calls") for m in messages
     ):
@@ -176,6 +251,8 @@ def load_trace(obj: dict[str, Any], fmt: str = "auto") -> Trace:
         return from_openai(obj)
     if fmt == "langfuse":
         return from_langfuse(obj)
+    if fmt == "langgraph":
+        return from_langgraph(obj)
     if fmt == "generic":
         return from_generic(obj)
     raise ValueError(f"未知轨迹格式：{fmt}")

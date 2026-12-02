@@ -20,3 +20,7 @@ Thumbs.db
 # 个人信息，不随仓库公开
 docs/resume.md
 .msg
+
+# langgraph lab（本地实验环境，不入库）
+lab/.venv/
+lab/out/
