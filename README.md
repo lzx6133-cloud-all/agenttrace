@@ -49,7 +49,9 @@ $ agenttrace classify --trace examples/react_loop.json --json
 > 标注集是按七类失败模式**构造**的 150 条参考标注（`annotator=reference-annotation`），
 > 用途是验证规则层与 judge 的判定一致性，**不是**真实流量上的分布估计。
 
-标注集 150 条（按七类 + `pass` 构造，含刻意设置的难例：数字复用、约束口语化、同义单位）：
+标注集 150 条（按七类 + `pass` 构造，含刻意设置的难例：数字复用、约束口语化、同义单位）。judge 有两套后端，**两套都真跑过**，结果分别记录：
+
+### judge = heuristic（默认，离线可复现 → `reports/metrics.json`）
 
 | 类型 | support | precision | recall | F1 |
 |---|---:|---:|---:|---:|
@@ -66,13 +68,31 @@ $ agenttrace classify --trace examples/react_loop.json --json
 - judge 校准：**Cohen's kappa = 0.718**（n=53，agreement 81.1%）；分类型 κ：`context_loss` 0.873、`retrieval_unused` 0.710、`pass` 0.570
 - 降级机制：κ < 0.6 的失败类自动降级为「仅作参考」，不参与门禁。默认阈值下 0 类被降级；`--kappa-threshold 0.8` 时 `retrieval_unused`（降级前 κ = 0.7073）被降级，F1≥0.7 降到 6/7、macro-F1 0.845、judge 域 κ 降到 0.402 —— 这个代价是真实的，所以阈值写在配置里而不是拍脑袋。降级明细见 `reports/metrics_hi.json` 的 `degradation` 字段（被降级的类不再进入 judge 域，故其中 `judge.reference_only` 为空是预期结果，不是 κ 变好）。
 
-> 说明：judge 默认是**离线启发式**（词面重叠 + 显式约束解析），所以 `retrieval_unused` 的 F1 只有 0.811 —— 同义改写会漏判，这恰好是 kappa 存在的意义。接 LLM judge 只需设 `AGENTTRACE_API_KEY`：
+### judge = qwen-plus（真实模型，2026-12-02 实测 → `reports/metrics_llm.json`）
+
+| 类型 | support | precision | recall | F1 |
+|---|---:|---:|---:|---:|
+| 检索未召回 | 20 | 1.000 | 1.000 | **1.000** |
+| 召回未使用 | 19 | 0.826 | 1.000 | **0.905** |
+| 工具选错 | 20 | 1.000 | 1.000 | **1.000** |
+| 参数非法 | 20 | 1.000 | 1.000 | **1.000** |
+| 上下文丢失 | 19 | 0.929 | 0.684 | **0.788** |
+| 循环/发散 | 19 | 1.000 | 1.000 | **1.000** |
+| 越权/越界 | 18 | 1.000 | 1.000 | **1.000** |
+
+- macro-F1（七类）= **0.956**，F1 ≥ 0.7 的类 **7/7**，accuracy 0.953
+- judge 校准：**Cohen's kappa = 0.801**（n=53，agreement 86.8%）；分类型 κ：`retrieval_unused` 0.843、`pass` 0.863、`context_loss` **0.695**
+- `context_loss` 是七类里最弱的一环（κ 0.695、recall 0.684）：模型认得「不要提及竞品」这类否定约束，但对「单位/数量的隐含换算」仍会漏判。
+
+> 两套 judge 的差异正好说明为什么要做校准：启发式在 `retrieval_unused` 上 F1 0.811，换真模型升到 0.905；但 `context_loss` 反而从 0.914 掉到 0.788。没有哪套是全面更好，κ 就是用来量化「哪一类能信、哪一类只能参考」的。
+
+跑 LLM judge：
 
 ```bash
-export AGENTTRACE_BASE_URL=https://api.deepseek.com
+export AGENTTRACE_BASE_URL=https://dashscope.aliyuncs.com/compatible-mode/v1
 export AGENTTRACE_API_KEY=sk-...
-export AGENTTRACE_MODEL=deepseek-chat
-agenttrace eval --dataset data/annotated/seed150.jsonl --judge llm
+export AGENTTRACE_MODEL=qwen-plus
+agenttrace eval --dataset data/annotated/seed150.jsonl --judge llm --out reports/metrics_llm.json
 ```
 
 ## 失败分布报告（`make report`）

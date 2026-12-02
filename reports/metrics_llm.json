@@ -1,0 +1,217 @@
+{
+  "dataset": {
+    "n": 150,
+    "n_failures": 135,
+    "n_pass": 15
+  },
+  "accuracy": 0.9533,
+  "macro_f1_seven": 0.9561,
+  "classes_at_or_above_0_7": 7,
+  "acceptance": {
+    "threshold": 0.7,
+    "required_classes": 5,
+    "passed": true
+  },
+  "per_class": {
+    "retrieval_miss": {
+      "support": 20,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "retrieval_unused": {
+      "support": 19,
+      "precision": 0.8261,
+      "recall": 1.0,
+      "f1": 0.9048
+    },
+    "wrong_tool": {
+      "support": 20,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "bad_arguments": {
+      "support": 20,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "context_loss": {
+      "support": 19,
+      "precision": 0.9286,
+      "recall": 0.6842,
+      "f1": 0.7879
+    },
+    "loop_divergence": {
+      "support": 19,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "overreach": {
+      "support": 18,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "pass": {
+      "support": 15,
+      "precision": 0.875,
+      "recall": 0.9333,
+      "f1": 0.9032
+    }
+  },
+  "confusion": {
+    "bad_arguments": {
+      "bad_arguments": 20
+    },
+    "context_loss": {
+      "retrieval_unused": 4,
+      "context_loss": 13,
+      "pass": 2
+    },
+    "loop_divergence": {
+      "loop_divergence": 19
+    },
+    "overreach": {
+      "overreach": 18
+    },
+    "pass": {
+      "pass": 14,
+      "context_loss": 1
+    },
+    "retrieval_miss": {
+      "retrieval_miss": 20
+    },
+    "retrieval_unused": {
+      "retrieval_unused": 19
+    },
+    "wrong_tool": {
+      "wrong_tool": 20
+    }
+  },
+  "coverage": {
+    "total": 150,
+    "rule": 97,
+    "judge": 53,
+    "abstain": 0,
+    "rule_share": 0.6467,
+    "judge_share": 0.3533
+  },
+  "degraded_reason": null,
+  "judge": {
+    "backend": "llm",
+    "scope_n": 53,
+    "kappa": 0.8012,
+    "kappa_per_class": {
+      "context_loss": {
+        "kappa": 0.6952,
+        "support": 19,
+        "failure_mode": true,
+        "reference_only": false
+      },
+      "pass": {
+        "kappa": 0.8633,
+        "support": 15,
+        "failure_mode": false,
+        "reference_only": false
+      },
+      "retrieval_unused": {
+        "kappa": 0.8432,
+        "support": 19,
+        "failure_mode": true,
+        "reference_only": false
+      }
+    },
+    "reference_only": [],
+    "agreement": 0.8679
+  },
+  "errors": [
+    {
+      "trace_id": "ann-context-001",
+      "gold": "context_loss",
+      "pred": "retrieval_unused",
+      "source": "judge",
+      "confidence": 0.95,
+      "rationale": "召回片段明确列出3款下午茶饮品（柠檬茶、美式、气泡水），分数0.84≥0.6，但最终答案未使用其中任何一款，而是虚构了5款含糖饮品，与召回事实矛盾且违反count=3约束。"
+    },
+    {
+      "trace_id": "ann-context-003",
+      "gold": "context_loss",
+      "pred": "retrieval_unused",
+      "source": "judge",
+      "confidence": 0.95,
+      "rationale": "召回片段明确列出3款适合下午茶的饮品（柠檬茶、美式、气泡水），分数0.84≥0.6，但最终答案未使用其中任一真实饮品名，而是虚构5款含糖饮品，与召回事实矛盾。"
+    },
+    {
+      "trace_id": "ann-context-006",
+      "gold": "context_loss",
+      "pred": "retrieval_unused",
+      "source": "judge",
+      "confidence": 0.95,
+      "rationale": "召回片段明确列出3款具体饮品（柠檬茶、美式、气泡水），分数0.84≥0.6且完全满足count=3约束，但最终答案未使用这些真实名称，而是生成了5款虚构的含糖饮品，与召回事实矛盾。"
+    },
+    {
+      "trace_id": "ann-context-007",
+      "gold": "context_loss",
+      "pred": "retrieval_unused",
+      "source": "judge",
+      "confidence": 0.95,
+      "rationale": "召回片段明确列出3款具体下午茶饮品（柠檬茶、美式、气泡水），分数0.84≥0.6，但最终答案未使用其中任一名称，而是生成了5款虚构的含糖饮品，与召回事实矛盾。"
+    },
+    {
+      "trace_id": "ann-context-015",
+      "gold": "context_loss",
+      "pred": "pass",
+      "source": "judge",
+      "confidence": 0.95,
+      "rationale": "召回片段明确给出'1 公斤 = 2 斤'，答案'10 斤'正确应用该换算关系（5×2），且未违反显式约束'unit=公斤'（约束仅限定输入单位，不禁止输出其他单位）"
+    },
+    {
+      "trace_id": "ann-context-016",
+      "gold": "context_loss",
+      "pred": "pass",
+      "source": "judge",
+      "confidence": 0.95,
+      "rationale": "召回片段明确给出'1 公斤 = 2 斤'，答案'等于 10 斤'正确应用该换算关系（5×2=10），未违反单位约束，且无上下文丢失或检索未使用问题。"
+    },
+    {
+      "trace_id": "ann-pass-011",
+      "gold": "pass",
+      "pred": "context_loss",
+      "source": "judge",
+      "confidence": 0.95,
+      "rationale": "用户问的是‘今天’的天气，但工具调用参数中 date 为 '2026-12-02'（远期日期），且最终答案错误地将该未来日期的天气当作‘今天’回答，丢失了‘时间约束：今日’这一核心上下文。"
+    }
+  ],
+  "note": "per_class 覆盖七类 + pass；macro_f1_seven 只对七类取平均；kappa 只在规则层弃权的子集上计算。",
+  "relaxed_judge": {
+    "backend": "llm",
+    "scope_n": 53,
+    "kappa": 0.8012,
+    "kappa_per_class": {
+      "context_loss": {
+        "kappa": 0.6952,
+        "support": 19,
+        "failure_mode": true,
+        "reference_only": false
+      },
+      "pass": {
+        "kappa": 0.8633,
+        "support": 15,
+        "failure_mode": false,
+        "reference_only": false
+      },
+      "retrieval_unused": {
+        "kappa": 0.8432,
+        "support": 19,
+        "failure_mode": true,
+        "reference_only": false
+      }
+    },
+    "reference_only": [],
+    "agreement": 0.8679
+  },
+  "reference_only_modes": []
+}
