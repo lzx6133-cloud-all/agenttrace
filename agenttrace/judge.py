@@ -20,6 +20,7 @@ import os
 import re
 import urllib.error
 import urllib.request
+from collections import Counter
 from typing import Any
 
 from pydantic import BaseModel, Field
@@ -149,6 +150,7 @@ class LLMJudge(BaseJudge):
         api_key: str | None = None,
         model: str | None = None,
         timeout_s: int = 45,
+        votes: int = 1,
     ) -> None:
         self.base_url = (
             base_url or os.environ.get("AGENTTRACE_BASE_URL") or "https://api.openai.com/v1"
@@ -158,12 +160,35 @@ class LLMJudge(BaseJudge):
         )
         self.model = model or os.environ.get("AGENTTRACE_MODEL") or "gpt-4o-mini"
         self.timeout_s = timeout_s
+        self.votes = max(1, int(votes))
         if not self.api_key:
             raise JudgeUnavailable(
                 "未配置 AGENTTRACE_API_KEY / OPENAI_API_KEY；请用 --judge heuristic 或先导出密钥。"
             )
 
     def judge(self, trace: Trace, features: FeatureVector) -> JudgeVerdict:
+        """单次调用不稳定（同一样本可判出不同标签），votes>1 时做多数投票。"""
+        verdicts = [self._call(trace, features) for _ in range(self.votes)]
+        if len(verdicts) == 1:
+            return verdicts[0]
+        counts = Counter(v.mode for v in verdicts)
+        top, hits = counts.most_common(1)[0]
+        if hits * 2 > len(verdicts):
+            winners = [v for v in verdicts if v.mode is top]
+        else:  # 平票：取置信度最高的那次
+            best = max(verdicts, key=lambda v: v.confidence)
+            top = best.mode
+            winners = [v for v in verdicts if v.mode is top]
+        confidence = sum(v.confidence for v in winners) / len(winners)
+        return JudgeVerdict(
+            mode=top,
+            confidence=max(0.0, min(1.0, confidence)),
+            rationale=f"{winners[0].rationale}（{len(winners)}/{len(verdicts)} 票一致）"[:500],
+            evidence=winners[0].evidence,
+            backend=self.name,
+        )
+
+    def _call(self, trace: Trace, features: FeatureVector) -> JudgeVerdict:
         body = {
             "model": self.model,
             "temperature": 0,
@@ -223,10 +248,11 @@ class LLMJudge(BaseJudge):
         )
 
 
-def make_judge(kind: str = "heuristic", **kwargs: Any) -> BaseJudge:
+def make_judge(kind: str = "heuristic", votes: int = 1, **kwargs: Any) -> BaseJudge:
     kind = kind.lower()
     if kind in ("heuristic", "offline", "none"):
         return HeuristicJudge()
     if kind in ("llm", "openai"):
+        kwargs.setdefault("votes", votes)
         return LLMJudge(**kwargs)
     raise ValueError(f"未知 judge 类型：{kind}")

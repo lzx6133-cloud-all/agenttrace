@@ -57,11 +57,12 @@ def _make_diagnoser(
     registry: ToolRegistry,
     use_judge: bool,
     reference_only: set[FailureMode],
+    votes: int = 1,
 ) -> Diagnoser:
     judge = None
     if use_judge:
         try:
-            judge = make_judge(judge_kind)
+            judge = make_judge(judge_kind, votes=votes)
         except JudgeUnavailable as exc:
             console.print(f"[yellow]judge 不可用，降级为 heuristic：{exc}[/yellow]")
             judge = make_judge("heuristic")
@@ -128,17 +129,27 @@ def eval_command(
     kappa_threshold: float = typer.Option(
         KAPPA_THRESHOLD, "--kappa-threshold", help="降级门槛，默认 0.6"
     ),
+    votes: int = typer.Option(
+        1, "--votes", help="LLM judge 采样次数，>1 时多数投票（单次调用不稳定）"
+    ),
 ) -> None:
     """在人工标注集上评估分类器，计算 F1 与 Cohen's kappa。"""
     traces, annotations = load_annotated(dataset)
     registry = _registry(registry_path)
 
-    relaxed = evaluate(traces, annotations, _make_diagnoser(judge_kind, registry, True, set()))
+    relaxed = evaluate(
+        traces, annotations, _make_diagnoser(judge_kind, registry, True, set(), votes)
+    )
     reference_only = (
         _reference_only_from(relaxed, kappa_threshold) if enforce_reference else set()
     )
     metrics = (
-        evaluate(traces, annotations, _make_diagnoser(judge_kind, registry, True, reference_only), kappa_threshold)
+        evaluate(
+            traces,
+            annotations,
+            _make_diagnoser(judge_kind, registry, True, reference_only, votes),
+            kappa_threshold,
+        )
         if reference_only
         else relaxed
     )
