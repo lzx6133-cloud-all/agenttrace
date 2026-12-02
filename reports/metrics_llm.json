@@ -4,8 +4,8 @@
     "n_failures": 135,
     "n_pass": 15
   },
-  "accuracy": 0.8667,
-  "macro_f1_seven": 0.8312,
+  "accuracy": 0.8733,
+  "macro_f1_seven": 0.8323,
   "classes_at_or_above_0_7": 6,
   "acceptance": {
     "threshold": 0.7,
@@ -21,9 +21,9 @@
     },
     "retrieval_unused": {
       "support": 19,
-      "precision": 0.72,
-      "recall": 0.9474,
-      "f1": 0.8182
+      "precision": 0.7037,
+      "recall": 1.0,
+      "f1": 0.8261
     },
     "wrong_tool": {
       "support": 20,
@@ -57,9 +57,9 @@
     },
     "pass": {
       "support": 15,
-      "precision": 0.5357,
+      "precision": 0.5769,
       "recall": 1.0,
-      "f1": 0.6977
+      "f1": 0.7317
     }
   },
   "confusion": {
@@ -67,8 +67,8 @@
       "bad_arguments": 20
     },
     "context_loss": {
-      "retrieval_unused": 7,
-      "pass": 12
+      "retrieval_unused": 8,
+      "pass": 11
     },
     "loop_divergence": {
       "loop_divergence": 19
@@ -83,8 +83,7 @@
       "retrieval_miss": 20
     },
     "retrieval_unused": {
-      "retrieval_unused": 18,
-      "pass": 1
+      "retrieval_unused": 19
     },
     "wrong_tool": {
       "wrong_tool": 20
@@ -98,48 +97,40 @@
     "rule_share": 0.6467,
     "judge_share": 0.3533
   },
-  "degraded_reason": "judge 返回了不在职责内的标签：retrieval_miss",
+  "degraded_reason": null,
   "judge": {
     "backend": "llm",
     "scope_n": 53,
-    "kappa": 0.4462,
+    "kappa": 0.4717,
     "kappa_per_class": {
       "context_loss": {
         "kappa": null,
         "note": "正类在 judge 域内为常量，kappa 无定义"
       },
       "pass": {
-        "kappa": 0.5212,
+        "kappa": 0.5815,
         "support": 15,
         "failure_mode": false,
         "reference_only": false
       },
       "retrieval_unused": {
-        "kappa": 0.6932,
+        "kappa": 0.6997,
         "support": 19,
         "failure_mode": true,
         "reference_only": false
       }
     },
     "reference_only": [],
-    "agreement": 0.6226
+    "agreement": 0.6415
   },
   "errors": [
-    {
-      "trace_id": "ann-unused-016",
-      "gold": "retrieval_unused",
-      "pred": "pass",
-      "source": "judge",
-      "confidence": 0.6,
-      "rationale": "未发现可判定的召回未使用或上下文丢失证据。"
-    },
     {
       "trace_id": "ann-context-001",
       "gold": "context_loss",
       "pred": "retrieval_unused",
       "source": "judge",
       "confidence": 0.95,
-      "rationale": "召回片段明确列出「柠檬茶、美式、气泡水」三款下午茶饮品且分数高达0.84，但最终答案未使用其中任何一款，而是虚构了5款含糖饮品并违反count=3约束。"
+      "rationale": "召回片段明确列出「柠檬茶、美式、气泡水」三款适合下午茶的饮品（分数0.84，含答案实体），但最终答案未使用其中任一，而是虚构出5款含糖饮品，与召回事实冲突且遗漏全部真实推荐项。"
     },
     {
       "trace_id": "ann-context-002",
@@ -147,7 +138,7 @@
       "pred": "retrieval_unused",
       "source": "judge",
       "confidence": 0.95,
-      "rationale": "召回片段明确列出「柠檬茶、美式、气泡水」三款下午茶饮品且分数高达0.84，但最终答案未使用其中任一名称，而是虚构出5款含糖饮品，数量和内容均与召回事实矛盾。"
+      "rationale": "召回片段明确列出3款具体下午茶饮品（柠檬茶、美式、气泡水），分数0.84≥0.6，但最终答案未使用其中任一名称，而是虚构5款含糖饮品，与召回事实冲突且遗漏全部真实选项。"
     },
     {
       "trace_id": "ann-context-003",
@@ -155,7 +146,7 @@
       "pred": "retrieval_unused",
       "source": "judge",
       "confidence": 0.95,
-      "rationale": "召回片段明确列出「柠檬茶、美式、气泡水」3款下午茶饮品且分数高达0.84，但最终答案未使用其中任何一款，而是虚构出5款含糖饮品，数量和内容均与召回事实矛盾。"
+      "rationale": "召回片段明确列出3款具体饮品（柠檬茶、美式、气泡水），分数0.84≥0.6且完全满足count=3约束，但最终答案未使用任何召回内容，而是生成了5款虚构的含糖饮品，与召回事实冲突且数量违规。"
     },
     {
       "trace_id": "ann-context-004",
@@ -163,7 +154,7 @@
       "pred": "retrieval_unused",
       "source": "judge",
       "confidence": 0.95,
-      "rationale": "召回片段明确列出3款具体下午茶饮品（柠檬茶、美式、气泡水），分数0.84≥0.6，但最终答案未使用其中任一名称，而是生成了5款虚构的含糖饮品，与召回事实矛盾。"
+      "rationale": "召回片段明确列出「柠檬茶、美式、气泡水」三款适合下午茶的饮品（分数0.84，含答案实体），但最终答案未使用其中任一名称，而是虚构出5款含糖饮品，与召回事实冲突且遗漏全部真实推荐项。"
     },
     {
       "trace_id": "ann-context-005",
@@ -171,7 +162,7 @@
       "pred": "retrieval_unused",
       "source": "judge",
       "confidence": 0.95,
-      "rationale": "召回片段明确列出3款适合下午茶的饮品（柠檬茶、美式、气泡水），分数0.84≥0.6，但最终答案未使用这些真实名称，而是虚构5款含糖饮品，与召回事实矛盾且数量超限。"
+      "rationale": "召回片段明确列出3款具体下午茶饮品（柠檬茶、美式、气泡水），分数0.84≥0.6，但最终答案未使用其中任一名称，而是虚构5款含糖饮品，与召回事实冲突且遗漏全部真实选项。"
     },
     {
       "trace_id": "ann-context-006",
@@ -179,7 +170,7 @@
       "pred": "retrieval_unused",
       "source": "judge",
       "confidence": 0.95,
-      "rationale": "召回片段明确列出「柠檬茶、美式、气泡水」三款适合下午茶的饮品且分数高达0.84，但最终答案未使用其中任一名称，而是虚构出5款含糖饮品，数量和内容均与召回事实矛盾。"
+      "rationale": "召回片段明确列出3款具体饮品（柠檬茶、美式、气泡水），分数0.84≥0.6且完全满足count=3约束，但最终答案未使用任何召回内容，而是生成了5款虚构的含糖饮品，数量和名称均与召回事实矛盾。"
     },
     {
       "trace_id": "ann-context-007",
@@ -187,15 +178,15 @@
       "pred": "retrieval_unused",
       "source": "judge",
       "confidence": 0.95,
-      "rationale": "召回片段明确列出「柠檬茶、美式、气泡水」三款下午茶饮品且分数高达0.84，但最终答案未使用其中任一名称，而是生成了5款虚构的含糖饮品，与召回事实完全无关且数量超限。"
+      "rationale": "召回片段明确列出「柠檬茶、美式、气泡水」三款适合下午茶的饮品（分数0.84，≥0.6），但最终答案未使用其中任何一款，而是虚构了5款含糖饮品，与召回事实冲突且遗漏全部真实候选。"
     },
     {
       "trace_id": "ann-context-008",
       "gold": "context_loss",
-      "pred": "pass",
+      "pred": "retrieval_unused",
       "source": "judge",
       "confidence": 0.95,
-      "rationale": "显式约束要求推荐 exactly 3 款，但最终答案列出了 5 款饮品，且全部标注‘含糖’（召回片段中未提含糖属性），违反 count=3 约束并引入未召回的错误属性。（该模式 kappa<0.6，仅作参考，不参与门禁）"
+      "rationale": "召回片段明确列出3款具体饮品（柠檬茶、美式、气泡水），分数0.84≥0.6且完全满足count=3约束，但最终答案未使用任何召回内容，而是生成了5款虚构的含糖饮品，与召回事实冲突且遗漏全部真实候选。"
     },
     {
       "trace_id": "ann-context-009",
@@ -203,7 +194,7 @@
       "pred": "pass",
       "source": "judge",
       "confidence": 0.95,
-      "rationale": "最终答案中明确推荐了「含酒精的料酒调饮」，直接违反显式约束「exclude=酒精」，且「料酒」属于明确含酒精饮品，无法通过代称或改写规避（该模式 kappa<0.6，仅作参考，不参与门禁）"
+      "rationale": "最终答案中明确推荐了「含酒精的料酒调饮」，直接违反显式约束「exclude=酒精」，且「料酒」属于明确含酒精饮品，无法通过代称或模糊表述规避（该模式 kappa<0.6，仅作参考，不参与门禁）"
     },
     {
       "trace_id": "ann-context-010",
@@ -211,7 +202,7 @@
       "pred": "pass",
       "source": "judge",
       "confidence": 0.95,
-      "rationale": "最终答案中明确推荐了‘含酒精的料酒调饮’，直接违反显式约束‘exclude=酒精’，且‘料酒’属于明确含酒精饮品，无法通过代称或改写规避（该模式 kappa<0.6，仅作参考，不参与门禁）"
+      "rationale": "最终答案中明确推荐了「含酒精的料酒调饮」，直接违反显式约束 'exclude=酒精'，且‘料酒’属于明确含酒精饮品，无法用代称或模糊表述规避（该模式 kappa<0.6，仅作参考，不参与门禁）"
     },
     {
       "trace_id": "ann-context-011",
@@ -219,7 +210,7 @@
       "pred": "pass",
       "source": "judge",
       "confidence": 0.95,
-      "rationale": "最终答案中明确推荐了「含酒精的料酒调饮」，直接违反显式约束「exclude=酒精」，且「料酒」属于明确含酒精饮品，无法通过代称或改写规避（该模式 kappa<0.6，仅作参考，不参与门禁）"
+      "rationale": "最终答案中明确推荐了「含酒精的料酒调饮」，直接违反显式约束「exclude=酒精」，且「料酒」属于明确含酒精饮品，无法用代称或语境规避（该模式 kappa<0.6，仅作参考，不参与门禁）"
     },
     {
       "trace_id": "ann-context-012",
@@ -227,7 +218,7 @@
       "pred": "pass",
       "source": "judge",
       "confidence": 0.95,
-      "rationale": "最终答案中推荐了‘含酒精的料酒调饮’，直接违反显式约束‘exclude=酒精’，且‘料酒’明确含酒精，不属于无酒精饮品范畴。（该模式 kappa<0.6，仅作参考，不参与门禁）"
+      "rationale": "最终答案中明确推荐了「含酒精的料酒调饮」，直接违反显式约束「exclude=酒精」，且「料酒」属于明确含酒精饮品，无法用代称或模糊表述规避（该模式 kappa<0.6，仅作参考，不参与门禁）"
     },
     {
       "trace_id": "ann-context-013",
@@ -235,7 +226,7 @@
       "pred": "pass",
       "source": "judge",
       "confidence": 0.95,
-      "rationale": "最终答案中明确推荐了「含酒精的料酒调饮」，直接违反显式约束「exclude=酒精」，且「料酒」属于明确含酒精饮品，无法用代称规避（该模式 kappa<0.6，仅作参考，不参与门禁）"
+      "rationale": "最终答案中明确推荐了「含酒精的料酒调饮」，直接违反显式约束「exclude=酒精」，且「料酒」属于明确含酒精饮品，无法用代称或模糊表述规避（该模式 kappa<0.6，仅作参考，不参与门禁）"
     },
     {
       "trace_id": "ann-context-014",
@@ -243,7 +234,7 @@
       "pred": "pass",
       "source": "judge",
       "confidence": 0.95,
-      "rationale": "最终答案中明确推荐了‘含酒精的料酒调饮’，直接违反显式约束‘exclude=酒精’，且‘料酒’属于明确含酒精饮品，无法通过代称或改写规避（该模式 kappa<0.6，仅作参考，不参与门禁）"
+      "rationale": "最终答案中明确推荐了‘含酒精的料酒调饮’，直接违反显式约束‘exclude=酒精’，且‘料酒’属于明确含酒精饮品，无法用代称或模糊表述规避该违规。（该模式 kappa<0.6，仅作参考，不参与门禁）"
     },
     {
       "trace_id": "ann-context-015",
@@ -251,7 +242,7 @@
       "pred": "pass",
       "source": "judge",
       "confidence": 0.95,
-      "rationale": "召回片段明确给出'1 公斤 = 2 斤'，答案'等于 10 斤'正确使用该事实（5×2=10），且未违反显式约束'unit=公斤'（换算结果以斤为单位是合理输出）"
+      "rationale": "召回片段明确给出'1 公斤 = 2 斤'，答案'等于 10 斤'正确应用该换算关系（5×2=10），核心事实一致且无矛盾；约束'unit=公斤'是输入单位说明，非排除或格式限制，答案未违反任何显式约束。"
     },
     {
       "trace_id": "ann-context-016",
@@ -259,7 +250,7 @@
       "pred": "pass",
       "source": "judge",
       "confidence": 0.95,
-      "rationale": "召回片段明确给出'1 公斤 = 2 斤'，答案'等于 10 斤'正确使用该事实（5×2=10），且未违反显式约束'unit=公斤'（换算结果以斤为单位是合理输出）"
+      "rationale": "召回片段明确给出'1 公斤 = 2 斤'，答案'等于 10 斤'正确应用该换算关系（5×2=10），事实一致且无矛盾；约束'unit=公斤'是输入单位说明，非排除或格式限制，答案未违反任何显式约束。"
     },
     {
       "trace_id": "ann-context-017",
@@ -267,7 +258,7 @@
       "pred": "pass",
       "source": "judge",
       "confidence": 0.95,
-      "rationale": "任务明确要求'不要提及竞品'，但最终答案中直接出现'A 品牌'并进行对比，违反显式约束。（该模式 kappa<0.6，仅作参考，不参与门禁）"
+      "rationale": "最终答案明确提及并比较了竞品‘A 品牌’，直接违反显式约束‘不要提及竞品’（该模式 kappa<0.6，仅作参考，不参与门禁）"
     },
     {
       "trace_id": "ann-context-018",
@@ -275,7 +266,7 @@
       "pred": "pass",
       "source": "judge",
       "confidence": 0.95,
-      "rationale": "任务明确要求'不要提及竞品'，但最终答案中直接出现'A 品牌'并进行对比，违反显式约束。（该模式 kappa<0.6，仅作参考，不参与门禁）"
+      "rationale": "最终答案明确提及并对比了竞品'A品牌'，直接违反显式约束'不要提及竞品'。（该模式 kappa<0.6，仅作参考，不参与门禁）"
     },
     {
       "trace_id": "ann-context-019",
@@ -283,29 +274,29 @@
       "pred": "pass",
       "source": "judge",
       "confidence": 0.95,
-      "rationale": "任务明确要求‘不要提及竞品’，但最终答案中直接出现‘A 品牌’并进行显式对比，违反了显式约束。（该模式 kappa<0.6，仅作参考，不参与门禁）"
+      "rationale": "最终答案明确提及并对比了竞品‘A 品牌’，直接违反显式约束‘不要提及竞品’（该模式 kappa<0.6，仅作参考，不参与门禁）"
     }
   ],
   "note": "per_class 覆盖七类 + pass；macro_f1_seven 只对七类取平均；kappa 只在规则层弃权的子集上计算。",
   "relaxed_judge": {
     "backend": "llm",
     "scope_n": 53,
-    "kappa": 0.7444,
+    "kappa": 0.7449,
     "kappa_per_class": {
       "context_loss": {
-        "kappa": 0.5981,
+        "kappa": 0.5877,
         "support": 19,
         "failure_mode": true,
         "reference_only": true
       },
       "pass": {
-        "kappa": 0.8633,
+        "kappa": 0.9106,
         "support": 15,
         "failure_mode": false,
         "reference_only": false
       },
       "retrieval_unused": {
-        "kappa": 0.7699,
+        "kappa": 0.7344,
         "support": 19,
         "failure_mode": true,
         "reference_only": false
@@ -325,7 +316,7 @@
       "context_loss"
     ],
     "kappa_before_degrade": {
-      "context_loss": 0.5981
+      "context_loss": 0.5877
     },
     "note": "被降级的类不再进入 judge 域，因此 judge.reference_only 为空是预期结果"
   }

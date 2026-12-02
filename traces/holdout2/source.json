@@ -1,0 +1,10 @@
+{
+  "source": "holdout2",
+  "batch": 2,
+  "purpose": "第二次留出：四处规则修复之后新采，验证修复是否泛化（第一批已被用来调规则）",
+  "caveat": "由同一作者设计并跑，不是第三方盲标，不构成泛化证明。",
+  "model": "qwen-plus",
+  "collected_at": "2026-12-02T14:41:54+00:00",
+  "n_traces": 10,
+  "elapsed_sec": 70.8
+}
