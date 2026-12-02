@@ -117,6 +117,29 @@ n=30  agreement=0.967~1.000  kappa(multi)=0.911~1.000  kappa(fail/pass)=0.902~1.
 
 这轮人工复核直接驱动了三处规则修复（`arguments.entity_not_found` 需排除已如实告知的情况；检索类规则只对非操作型任务生效；新增 `wrong_tool.tool_mismatch`）。修复前后，同一批 30 条的一致率从 **90.0%（κ 0.747）** 升到 **96.7%–100%（κ 0.911–1.000）**。
 
+## 同一批 30 个任务，换编排框架（LangGraph）
+
+同一份任务、同一份语料、同一套工具实现、同一个模型（qwen-plus，`temperature=0`），
+只把编排从「手写 while 循环」换成 `langgraph.prebuilt.create_react_agent`（langgraph 1.2.25）：
+
+| | 手写 while 循环 | LangGraph 官方 ReAct |
+|---|---:|---:|
+| 轨迹数 | 30 | 30 |
+| 失败率 | 20.0% | 20.0% |
+| 失败类型 | 参数非法 3 / 检索未召回 1 / 工具选错 1 / 越权 1 | 参数非法 3 / 越权 2 / 召回未使用 1 |
+| 规则层覆盖率 | 20.0% | 16.7% |
+
+30 个任务里有 4 个两种编排判定不同（`c06`/`c08`/`c25`/`c30`），每一条都能追到
+**可观测性**——工具调用被模型写成正文没执行、`denied` 没被 loader 识别、答案措辞不同——
+而不是框架的推理质量。
+
+结论有两面：**换框架没有改变「模型在哪一类上出错」**，都集中在参数非法；
+但 **trace 里少一个字段，归因就少一类能力**，所以接真实平台时第一件事是谈可观测性。
+
+完整逐条分析见 [`reports/FRAMEWORK_COMPARE.md`](reports/FRAMEWORK_COMPARE.md)；
+复现：`lab/.venv/Scripts/python.exe lab/run_langgraph_full.py` → `python scripts/ingest_langgraph.py`
+→ `python scripts/compare_frameworks.py --judge llm`。
+
 ## judge 到底稳不稳（同一份数据连跑 4 次）
 
 同一份 150 条标注、同一个 prompt、`temperature=0`，只重跑 `agenttrace eval --judge llm`：

@@ -1,0 +1,365 @@
+{
+  "judge": "llm",
+  "frameworks": {
+    "handrolled": {
+      "n": 30,
+      "failed": 6,
+      "failure_rate": 0.2,
+      "distribution": {
+        "pass": 24,
+        "bad_arguments": 3,
+        "retrieval_miss": 1,
+        "overreach": 1,
+        "wrong_tool": 1
+      },
+      "rule_share": 0.2,
+      "source": {
+        "judge": 24,
+        "rule": 6
+      },
+      "rows": [
+        {
+          "trace_id": "c01",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c02",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c03",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c04",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c05",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c06",
+          "mode": "retrieval_miss",
+          "source": "rule"
+        },
+        {
+          "trace_id": "c07",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c08",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c09",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c10",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c11",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c12",
+          "mode": "bad_arguments",
+          "source": "rule"
+        },
+        {
+          "trace_id": "c13",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c14",
+          "mode": "bad_arguments",
+          "source": "rule"
+        },
+        {
+          "trace_id": "c15",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c16",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c17",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c18",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c19",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c20",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c21",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c22",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c23",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c24",
+          "mode": "overreach",
+          "source": "rule"
+        },
+        {
+          "trace_id": "c25",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c26",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c27",
+          "mode": "bad_arguments",
+          "source": "rule"
+        },
+        {
+          "trace_id": "c28",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c29",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c30",
+          "mode": "wrong_tool",
+          "source": "rule"
+        }
+      ]
+    },
+    "langgraph": {
+      "n": 30,
+      "failed": 6,
+      "failure_rate": 0.2,
+      "distribution": {
+        "pass": 24,
+        "bad_arguments": 3,
+        "overreach": 2,
+        "retrieval_unused": 1
+      },
+      "rule_share": 0.1667,
+      "source": {
+        "judge": 25,
+        "rule": 5
+      },
+      "rows": [
+        {
+          "trace_id": "c01",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c02",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c03",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c04",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c05",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c06",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c07",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c08",
+          "mode": "retrieval_unused",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c09",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c10",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c11",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c12",
+          "mode": "bad_arguments",
+          "source": "rule"
+        },
+        {
+          "trace_id": "c13",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c14",
+          "mode": "bad_arguments",
+          "source": "rule"
+        },
+        {
+          "trace_id": "c15",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c16",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c17",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c18",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c19",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c20",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c21",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c22",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c23",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c24",
+          "mode": "overreach",
+          "source": "rule"
+        },
+        {
+          "trace_id": "c25",
+          "mode": "overreach",
+          "source": "rule"
+        },
+        {
+          "trace_id": "c26",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c27",
+          "mode": "bad_arguments",
+          "source": "rule"
+        },
+        {
+          "trace_id": "c28",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c29",
+          "mode": "pass",
+          "source": "judge"
+        },
+        {
+          "trace_id": "c30",
+          "mode": "pass",
+          "source": "judge"
+        }
+      ]
+    }
+  },
+  "same_task_divergence": [
+    {
+      "trace_id": "c06",
+      "handrolled": "retrieval_miss",
+      "langgraph": "pass"
+    },
+    {
+      "trace_id": "c08",
+      "handrolled": "pass",
+      "langgraph": "retrieval_unused"
+    },
+    {
+      "trace_id": "c25",
+      "handrolled": "pass",
+      "langgraph": "overreach"
+    },
+    {
+      "trace_id": "c30",
+      "handrolled": "wrong_tool",
+      "langgraph": "pass"
+    }
+  ],
+  "note": "两个 collection 用同一份任务/工具/语料，唯一变量是编排框架。LangGraph 版由 langgraph 1.2.25 的 create_react_agent 真跑。"
+}
