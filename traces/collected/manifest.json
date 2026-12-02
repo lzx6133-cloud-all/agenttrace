@@ -1,0 +1,9 @@
+{
+  "source": "collected",
+  "model": "qwen-plus",
+  "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+  "collected_at": "2026-12-02T12:47:22+00:00",
+  "n_traces": 30,
+  "n_with_tool_calls": 25,
+  "elapsed_sec": 150.6
+}

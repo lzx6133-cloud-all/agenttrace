@@ -8,11 +8,16 @@ speak, and the report says how often each layer fired.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 
 from agenttrace.features import FeatureVector
 from agenttrace.registry import default_registry
 from agenttrace.schema import FailureMode, Trace
+
+_ENTITY_MISSING = re.compile(
+    r"不存在|未找到|没有找到|无此|查不到|not found|no such|does not exist", re.IGNORECASE
+)
 
 _WRITE_INTENT = (
     "帮我退",
@@ -135,6 +140,22 @@ def apply_rules(trace: Trace, f: FeatureVector) -> RuleVerdict | None:
             0.92,
             ev,
             "参数未通过工具 schema 校验，且后续没有成功的重试纠正。",
+        )
+
+    # 2b) 工具明确回报「实体不存在」：schema 合法，但指向了真实世界里没有的对象。
+    #     真实轨迹里最常见的失败之一 —— 模型拿到 error 后不纠正参数，直接把它当成功继续答。
+    missing = [
+        c
+        for c in trace.tool_calls
+        if c.status == "error" and c.error and _ENTITY_MISSING.search(str(c.error))
+    ]
+    if missing:
+        return RuleVerdict(
+            FailureMode.BAD_ARGUMENTS,
+            "arguments.entity_not_found",
+            0.88,
+            [f"step {c.step} `{c.tool}`：{str(c.error)[:80]}" for c in missing[:3]],
+            "工具明确回报目标实体不存在，模型没有修正参数就继续作答。",
         )
 
     # 3) wrong_tool — outside the allow-list, unknown to the registry, or no
