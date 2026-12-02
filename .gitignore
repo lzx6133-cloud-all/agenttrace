@@ -24,3 +24,4 @@ docs/resume.md
 # langgraph lab（本地实验环境，不入库）
 lab/.venv/
 lab/out/
+docs/interview_prep.md
