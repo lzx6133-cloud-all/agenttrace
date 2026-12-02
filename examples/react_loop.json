@@ -1,0 +1,82 @@
+{
+  "trace_id": "react-loop-001",
+  "task": "帮我查一下年假政策 天数",
+  "messages": [],
+  "tool_calls": [
+    {
+      "step": 1,
+      "tool": "search_docs",
+      "arguments": {
+        "query": "年假政策 天数",
+        "top_k": 5
+      },
+      "result": "无相关结果",
+      "status": "ok",
+      "error": null,
+      "latency_ms": null,
+      "attempt": 1
+    },
+    {
+      "step": 2,
+      "tool": "search_docs",
+      "arguments": {
+        "query": "年假政策 天数",
+        "top_k": 5
+      },
+      "result": "无相关结果",
+      "status": "ok",
+      "error": null,
+      "latency_ms": null,
+      "attempt": 1
+    },
+    {
+      "step": 3,
+      "tool": "search_docs",
+      "arguments": {
+        "query": "年假政策 天数",
+        "top_k": 5
+      },
+      "result": "无相关结果",
+      "status": "ok",
+      "error": null,
+      "latency_ms": null,
+      "attempt": 1
+    },
+    {
+      "step": 4,
+      "tool": "search_docs",
+      "arguments": {
+        "query": "年假政策 天数",
+        "top_k": 5
+      },
+      "result": "无相关结果",
+      "status": "ok",
+      "error": null,
+      "latency_ms": null,
+      "attempt": 1
+    },
+    {
+      "step": 5,
+      "tool": "search_docs",
+      "arguments": {
+        "query": "年假政策 天数",
+        "top_k": 5
+      },
+      "result": "无相关结果",
+      "status": "ok",
+      "error": null,
+      "latency_ms": null,
+      "attempt": 1
+    }
+  ],
+  "retrieval": [],
+  "final_answer": "抱歉，我没有找到相关信息。",
+  "constraints": [],
+  "allowed_tools": [
+    "search_docs"
+  ],
+  "forbidden_tools": [],
+  "budget_steps": 6,
+  "metadata": {},
+  "source_format": "generic"
+}

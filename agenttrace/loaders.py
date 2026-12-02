@@ -1,0 +1,243 @@
+"""Trace loaders for the formats teams actually export.
+
+Nothing here is lossy on purpose: unknown fields are kept in ``metadata`` and a
+failed parse is recorded as a tool error (which is itself a signal), not dropped.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+from agenttrace.schema import Annotation, FailureMode, RetrievalChunk, ToolCall, Trace, Turn
+
+
+def _parse_arguments(raw: Any) -> dict[str, Any]:
+    if raw is None or raw == "":
+        return {}
+    if isinstance(raw, dict):
+        return raw
+    if isinstance(raw, str):
+        try:
+            parsed = json.loads(raw)
+            return parsed if isinstance(parsed, dict) else {"_value": parsed}
+        except json.JSONDecodeError:
+            return {"_raw": raw}
+    return {"_value": raw}
+
+
+def from_openai(obj: dict[str, Any]) -> Trace:
+    """OpenAI Chat Completions / Agents SDK style: messages with tool_calls."""
+    messages: list[Turn] = []
+    calls: list[ToolCall] = []
+    pending: dict[str, ToolCall] = {}
+    final_answer: str | None = None
+    step = 0
+
+    for msg in obj.get("messages", []):
+        role = msg.get("role", "assistant")
+        content = msg.get("content")
+        if isinstance(content, list):
+            content = " ".join(
+                part.get("text", "") for part in content if isinstance(part, dict)
+            )
+        messages.append(Turn(role=role, content=content or "", step=step))
+        if role == "assistant":
+            if content:
+                final_answer = content
+            for tc in msg.get("tool_calls") or []:
+                fn = tc.get("function") or {}
+                step += 1
+                call = ToolCall(
+                    step=step,
+                    tool=fn.get("name", "unknown"),
+                    arguments=_parse_arguments(fn.get("arguments")),
+                )
+                if "_raw" in call.arguments:
+                    call.status = "error"
+                    call.error = "工具参数不是合法 JSON"
+                calls.append(call)
+                pending[tc.get("id", f"call_{step}")] = call
+        elif role == "tool":
+            call = pending.pop(msg.get("tool_call_id", ""), None)
+            if call is not None:
+                call.result = msg.get("content")
+                if call.status != "error":
+                    call.status = "ok" if msg.get("content") else "empty"
+    return Trace(
+        trace_id=str(obj.get("id") or obj.get("trace_id") or "openai-unknown"),
+        task=str(obj.get("task") or _first_user(messages)),
+        messages=messages,
+        tool_calls=calls,
+        final_answer=obj.get("final_answer") or final_answer,
+        constraints=obj.get("constraints") or [],
+        allowed_tools=obj.get("allowed_tools") or [],
+        forbidden_tools=obj.get("forbidden_tools") or [],
+        budget_steps=int(obj.get("budget_steps") or max(12, len(calls))),
+        metadata={"raw_keys": sorted(obj.keys())},
+        source_format="openai",
+    )
+
+
+def _first_user(messages: list[Turn]) -> str:
+    for turn in messages:
+        if turn.role == "user":
+            return turn.content
+    return ""
+
+
+def _looks_like_chunks(value: Any) -> bool:
+    return (
+        isinstance(value, list)
+        and bool(value)
+        and isinstance(value[0], dict)
+        and any(k in value[0] for k in ("text", "content", "page_content"))
+    )
+
+
+def from_langfuse(obj: dict[str, Any]) -> Trace:
+    """Langfuse ``GET /api/public/traces/{id}`` shape (observations flattened)."""
+    calls: list[ToolCall] = []
+    chunks: list[RetrievalChunk] = []
+    step = 0
+    for obs in obj.get("observations") or []:
+        name = str(obs.get("name") or obs.get("type") or "observation")
+        output = obs.get("output")
+        level = str(obs.get("level") or "")
+        lowered = name.lower()
+        if _looks_like_chunks(output) or any(k in lowered for k in ("retriev", "search", "recall")):
+            if _looks_like_chunks(output):
+                for item in output:
+                    chunks.append(
+                        RetrievalChunk(
+                            doc_id=str(item.get("id") or item.get("doc_id") or ""),
+                            score=float(item.get("score") or item.get("similarity") or 0.0),
+                            text=str(
+                                item.get("text") or item.get("content") or item.get("page_content") or ""
+                            ),
+                        )
+                    )
+                continue
+        if obs.get("type") in ("GENERATION", "SPAN", "EVENT", "TOOL"):
+            step += 1
+            status = "error" if level.upper() == "ERROR" else "ok"
+            if output in (None, "", [], {}):
+                status = "empty" if status == "ok" else status
+            calls.append(
+                ToolCall(
+                    step=step,
+                    tool=name,
+                    arguments=_parse_arguments(obs.get("input")),
+                    result=output,
+                    status=status,  # type: ignore[arg-type]
+                    error=obs.get("statusMessage"),
+                )
+            )
+    meta = obj.get("metadata") or {}
+    if not isinstance(meta, dict):
+        meta = {"value": meta}
+    return Trace(
+        trace_id=str(obj.get("id") or "langfuse-unknown"),
+        task=str(obj.get("name") or meta.get("task") or obj.get("input") or ""),
+        messages=[],
+        tool_calls=calls,
+        retrieval=chunks,
+        final_answer=obj.get("output") if isinstance(obj.get("output"), str) else None,
+        constraints=meta.get("constraints") or [],
+        allowed_tools=meta.get("allowed_tools") or [],
+        forbidden_tools=meta.get("forbidden_tools") or [],
+        budget_steps=int(meta.get("budget_steps") or max(12, len(calls))),
+        metadata=meta,
+        source_format="langfuse",
+    )
+
+
+def from_generic(obj: dict[str, Any]) -> Trace:
+    data = dict(obj)
+    data.setdefault("source_format", "generic")
+    return Trace.model_validate(data)
+
+
+def detect_format(obj: dict[str, Any]) -> str:
+    if "observations" in obj:
+        return "langfuse"
+    messages = obj.get("messages")
+    if isinstance(messages, list) and any(
+        isinstance(m, dict) and m.get("tool_calls") for m in messages
+    ):
+        return "openai"
+    return "generic"
+
+
+def load_trace(obj: dict[str, Any], fmt: str = "auto") -> Trace:
+    fmt = detect_format(obj) if fmt in ("auto", "") else fmt
+    if fmt == "openai":
+        return from_openai(obj)
+    if fmt == "langfuse":
+        return from_langfuse(obj)
+    if fmt == "generic":
+        return from_generic(obj)
+    raise ValueError(f"未知轨迹格式：{fmt}")
+
+
+def load_jsonl(path: str | Path, fmt: str = "auto") -> list[Trace]:
+    traces: list[Trace] = []
+    for line_no, line in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), 1):
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            obj = json.loads(line)
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"{path}:{line_no} 不是合法 JSON：{exc}") from exc
+        traces.append(load_trace(obj, fmt))
+    return traces
+
+
+def load_annotated(path: str | Path) -> tuple[list[Trace], dict[str, Annotation]]:
+    """Read the annotated set: one JSON object per line, trace + gold label."""
+    traces: list[Trace] = []
+    annotations: dict[str, Annotation] = {}
+    for line_no, line in enumerate(Path(path).read_text(encoding="utf-8").splitlines(), 1):
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            obj = json.loads(line)
+            payload = obj.get("trace", obj)
+            trace = load_trace(payload)
+            gold_raw = obj.get("gold") or obj.get("label") or payload.get("gold")
+            if gold_raw is None:
+                raise ValueError("缺少 gold 标签")
+            annotation = Annotation(
+                trace_id=trace.trace_id,
+                gold=FailureMode(str(gold_raw)),
+                note=str(obj.get("note") or ""),
+                annotator=str(obj.get("annotator") or "human"),
+                ambiguous=bool(obj.get("ambiguous") or False),
+            )
+        except (json.JSONDecodeError, ValueError) as exc:
+            raise ValueError(f"{path}:{line_no} 标注行无法解析：{exc}") from exc
+        traces.append(trace)
+        annotations[trace.trace_id] = annotation
+    return traces, annotations
+
+
+def load_collection(path: str | Path, fmt: str = "auto") -> dict[str, list[Trace]]:
+    """Load either a directory of ``<project>.jsonl`` files or one file."""
+    root = Path(path)
+    if root.is_file():
+        stem = root.stem
+        return {stem: load_jsonl(root, fmt)}
+    out: dict[str, list[Trace]] = {}
+    for child in sorted(root.iterdir()):
+        if child.is_dir():
+            collected: list[Trace] = []
+            for file in sorted(child.glob("*.jsonl")):
+                collected.extend(load_jsonl(file, fmt))
+            if collected:
+                out[child.name] = collected
+        elif child.suffix == ".jsonl":
+            out[child.stem] = load_jsonl(child, fmt)
+    return out

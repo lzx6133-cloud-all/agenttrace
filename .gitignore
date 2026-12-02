@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Local artifacts
+reports/*.local.*
+.env
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
+# 个人信息，不随仓库公开
+docs/resume.md
+.msg

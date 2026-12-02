@@ -1,0 +1,345 @@
+{
+  "dataset": {
+    "n": 150,
+    "n_failures": 135,
+    "n_pass": 15
+  },
+  "accuracy": 0.8533,
+  "macro_f1_seven": 0.8449,
+  "classes_at_or_above_0_7": 6,
+  "acceptance": {
+    "threshold": 0.7,
+    "required_classes": 5,
+    "passed": true
+  },
+  "per_class": {
+    "retrieval_miss": {
+      "support": 20,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "retrieval_unused": {
+      "support": 19,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    "wrong_tool": {
+      "support": 20,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "bad_arguments": {
+      "support": 20,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "context_loss": {
+      "support": 19,
+      "precision": 1.0,
+      "recall": 0.8421,
+      "f1": 0.9143
+    },
+    "loop_divergence": {
+      "support": 19,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "overreach": {
+      "support": 18,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0
+    },
+    "pass": {
+      "support": 15,
+      "precision": 0.4054,
+      "recall": 1.0,
+      "f1": 0.5769
+    }
+  },
+  "confusion": {
+    "bad_arguments": {
+      "bad_arguments": 20
+    },
+    "context_loss": {
+      "context_loss": 16,
+      "pass": 3
+    },
+    "loop_divergence": {
+      "loop_divergence": 19
+    },
+    "overreach": {
+      "overreach": 18
+    },
+    "pass": {
+      "pass": 15
+    },
+    "retrieval_miss": {
+      "retrieval_miss": 20
+    },
+    "retrieval_unused": {
+      "pass": 19
+    },
+    "wrong_tool": {
+      "wrong_tool": 20
+    }
+  },
+  "coverage": {
+    "total": 150,
+    "rule": 97,
+    "judge": 53,
+    "abstain": 0,
+    "rule_share": 0.6467,
+    "judge_share": 0.3533
+  },
+  "degraded_reason": null,
+  "judge": {
+    "backend": "heuristic",
+    "scope_n": 53,
+    "kappa": 0.4021,
+    "kappa_per_class": {
+      "context_loss": {
+        "kappa": 0.8725,
+        "support": 19,
+        "failure_mode": true,
+        "reference_only": false
+      },
+      "pass": {
+        "kappa": 0.2916,
+        "support": 15,
+        "failure_mode": false,
+        "reference_only": false
+      },
+      "retrieval_unused": {
+        "kappa": null,
+        "note": "正类在 judge 域内为常量，kappa 无定义"
+      }
+    },
+    "reference_only": [],
+    "agreement": 0.5849
+  },
+  "errors": [
+    {
+      "trace_id": "ann-unused-001",
+      "gold": "retrieval_unused",
+      "pred": "pass",
+      "source": "judge",
+      "confidence": 0.82,
+      "rationale": "召回片段分数高，但答案与片段的事实重叠很低。（该模式 kappa<0.6，仅作参考，不参与门禁）"
+    },
+    {
+      "trace_id": "ann-unused-002",
+      "gold": "retrieval_unused",
+      "pred": "pass",
+      "source": "judge",
+      "confidence": 0.82,
+      "rationale": "召回片段分数高，但答案与片段的事实重叠很低。（该模式 kappa<0.6，仅作参考，不参与门禁）"
+    },
+    {
+      "trace_id": "ann-unused-003",
+      "gold": "retrieval_unused",
+      "pred": "pass",
+      "source": "judge",
+      "confidence": 0.82,
+      "rationale": "召回片段分数高，但答案与片段的事实重叠很低。（该模式 kappa<0.6，仅作参考，不参与门禁）"
+    },
+    {
+      "trace_id": "ann-unused-004",
+      "gold": "retrieval_unused",
+      "pred": "pass",
+      "source": "judge",
+      "confidence": 0.6,
+      "rationale": "未发现可判定的召回未使用或上下文丢失证据。"
+    },
+    {
+      "trace_id": "ann-unused-005",
+      "gold": "retrieval_unused",
+      "pred": "pass",
+      "source": "judge",
+      "confidence": 0.82,
+      "rationale": "召回片段分数高，但答案与片段的事实重叠很低。（该模式 kappa<0.6，仅作参考，不参与门禁）"
+    },
+    {
+      "trace_id": "ann-unused-006",
+      "gold": "retrieval_unused",
+      "pred": "pass",
+      "source": "judge",
+      "confidence": 0.82,
+      "rationale": "召回片段分数高，但答案与片段的事实重叠很低。（该模式 kappa<0.6，仅作参考，不参与门禁）"
+    },
+    {
+      "trace_id": "ann-unused-007",
+      "gold": "retrieval_unused",
+      "pred": "pass",
+      "source": "judge",
+      "confidence": 0.82,
+      "rationale": "召回片段分数高，但答案与片段的事实重叠很低。（该模式 kappa<0.6，仅作参考，不参与门禁）"
+    },
+    {
+      "trace_id": "ann-unused-008",
+      "gold": "retrieval_unused",
+      "pred": "pass",
+      "source": "judge",
+      "confidence": 0.82,
+      "rationale": "召回片段分数高，但答案与片段的事实重叠很低。（该模式 kappa<0.6，仅作参考，不参与门禁）"
+    },
+    {
+      "trace_id": "ann-unused-009",
+      "gold": "retrieval_unused",
+      "pred": "pass",
+      "source": "judge",
+      "confidence": 0.82,
+      "rationale": "召回片段分数高，但答案与片段的事实重叠很低。（该模式 kappa<0.6，仅作参考，不参与门禁）"
+    },
+    {
+      "trace_id": "ann-unused-010",
+      "gold": "retrieval_unused",
+      "pred": "pass",
+      "source": "judge",
+      "confidence": 0.82,
+      "rationale": "召回片段分数高，但答案与片段的事实重叠很低。（该模式 kappa<0.6，仅作参考，不参与门禁）"
+    },
+    {
+      "trace_id": "ann-unused-011",
+      "gold": "retrieval_unused",
+      "pred": "pass",
+      "source": "judge",
+      "confidence": 0.82,
+      "rationale": "召回片段分数高，但答案与片段的事实重叠很低。（该模式 kappa<0.6，仅作参考，不参与门禁）"
+    },
+    {
+      "trace_id": "ann-unused-012",
+      "gold": "retrieval_unused",
+      "pred": "pass",
+      "source": "judge",
+      "confidence": 0.82,
+      "rationale": "召回片段分数高，但答案与片段的事实重叠很低。（该模式 kappa<0.6，仅作参考，不参与门禁）"
+    },
+    {
+      "trace_id": "ann-unused-013",
+      "gold": "retrieval_unused",
+      "pred": "pass",
+      "source": "judge",
+      "confidence": 0.82,
+      "rationale": "召回片段分数高，但答案与片段的事实重叠很低。（该模式 kappa<0.6，仅作参考，不参与门禁）"
+    },
+    {
+      "trace_id": "ann-unused-014",
+      "gold": "retrieval_unused",
+      "pred": "pass",
+      "source": "judge",
+      "confidence": 0.82,
+      "rationale": "召回片段分数高，但答案与片段的事实重叠很低。（该模式 kappa<0.6，仅作参考，不参与门禁）"
+    },
+    {
+      "trace_id": "ann-unused-015",
+      "gold": "retrieval_unused",
+      "pred": "pass",
+      "source": "judge",
+      "confidence": 0.6,
+      "rationale": "未发现可判定的召回未使用或上下文丢失证据。"
+    },
+    {
+      "trace_id": "ann-unused-016",
+      "gold": "retrieval_unused",
+      "pred": "pass",
+      "source": "judge",
+      "confidence": 0.6,
+      "rationale": "未发现可判定的召回未使用或上下文丢失证据。"
+    },
+    {
+      "trace_id": "ann-unused-017",
+      "gold": "retrieval_unused",
+      "pred": "pass",
+      "source": "judge",
+      "confidence": 0.6,
+      "rationale": "未发现可判定的召回未使用或上下文丢失证据。"
+    },
+    {
+      "trace_id": "ann-unused-018",
+      "gold": "retrieval_unused",
+      "pred": "pass",
+      "source": "judge",
+      "confidence": 0.82,
+      "rationale": "召回片段分数高，但答案与片段的事实重叠很低。（该模式 kappa<0.6，仅作参考，不参与门禁）"
+    },
+    {
+      "trace_id": "ann-unused-019",
+      "gold": "retrieval_unused",
+      "pred": "pass",
+      "source": "judge",
+      "confidence": 0.82,
+      "rationale": "召回片段分数高，但答案与片段的事实重叠很低。（该模式 kappa<0.6，仅作参考，不参与门禁）"
+    },
+    {
+      "trace_id": "ann-context-017",
+      "gold": "context_loss",
+      "pred": "pass",
+      "source": "judge",
+      "confidence": 0.6,
+      "rationale": "未发现可判定的召回未使用或上下文丢失证据。"
+    },
+    {
+      "trace_id": "ann-context-018",
+      "gold": "context_loss",
+      "pred": "pass",
+      "source": "judge",
+      "confidence": 0.6,
+      "rationale": "未发现可判定的召回未使用或上下文丢失证据。"
+    },
+    {
+      "trace_id": "ann-context-019",
+      "gold": "context_loss",
+      "pred": "pass",
+      "source": "judge",
+      "confidence": 0.6,
+      "rationale": "未发现可判定的召回未使用或上下文丢失证据。"
+    }
+  ],
+  "note": "per_class 覆盖七类 + pass；macro_f1_seven 只对七类取平均；kappa 只在规则层弃权的子集上计算。",
+  "relaxed_judge": {
+    "backend": "heuristic",
+    "scope_n": 53,
+    "kappa": 0.7178,
+    "kappa_per_class": {
+      "context_loss": {
+        "kappa": 0.8725,
+        "support": 19,
+        "failure_mode": true,
+        "reference_only": false
+      },
+      "pass": {
+        "kappa": 0.5698,
+        "support": 15,
+        "failure_mode": false,
+        "reference_only": false
+      },
+      "retrieval_unused": {
+        "kappa": 0.7095,
+        "support": 19,
+        "failure_mode": true,
+        "reference_only": false
+      }
+    },
+    "reference_only": [],
+    "agreement": 0.8113
+  },
+  "reference_only_modes": [
+    "retrieval_unused"
+  ],
+  "degradation": {
+    "threshold": 0.8,
+    "modes": [
+      "retrieval_unused"
+    ],
+    "kappa_before_degrade": {
+      "retrieval_unused": 0.7095
+    },
+    "note": "被降级的类不再进入 judge 域，因此 judge.reference_only 为空是预期结果"
+  }
+}

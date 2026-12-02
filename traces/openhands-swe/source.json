@@ -1,0 +1,6 @@
+{
+  "project": "openhands-swe (reconstructed)",
+  "upstream": "https://github.com/All-Hands-AI/OpenHands",
+  "shape": "long SWE trajectory, multi-tool, budget 20 steps",
+  "caveat": "fixture reconstructed from the project's public agent behaviour, not official trajectories"
+}

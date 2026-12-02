@@ -1,0 +1,6 @@
+{
+  "project": "langgraph-react (reconstructed)",
+  "upstream": "https://github.com/langchain-ai/langgraph",
+  "shape": "short ReAct loop, single search tool, budget 6-8 steps",
+  "caveat": "fixture reconstructed from the project's public tutorial behaviour, not official trajectories"
+}

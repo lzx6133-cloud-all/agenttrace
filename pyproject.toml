@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agenttrace"
+version = "0.3.1"
+description = "Classify agent run traces into seven failure modes, with calibrated LLM-judge and reproducible failure-distribution reports."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "agenttrace contributors" }]
+keywords = ["agents", "evaluation", "failure-modes", "llm-judge", "observability"]
+dependencies = [
+  "pydantic>=2.6",
+  "scikit-learn>=1.3",
+  "typer>=0.9",
+  "rich>=13.0",
+]
+
+[project.optional-dependencies]
+llm = ["httpx>=0.27"]
+dev = ["pytest>=8.0", "ruff>=0.5"]
+
+[project.scripts]
+agenttrace = "agenttrace.cli:app"
+
+[tool.setuptools.packages.find]
+include = ["agenttrace*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
