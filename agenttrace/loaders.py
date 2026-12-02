@@ -31,6 +31,7 @@ def from_openai(obj: dict[str, Any]) -> Trace:
     """OpenAI Chat Completions / Agents SDK style: messages with tool_calls."""
     messages: list[Turn] = []
     calls: list[ToolCall] = []
+    chunks: list[RetrievalChunk] = []
     pending: dict[str, ToolCall] = {}
     final_answer: str | None = None
     step = 0
@@ -159,6 +160,34 @@ def from_generic(obj: dict[str, Any]) -> Trace:
     return Trace.model_validate(data)
 
 
+def _chunks_from_tool_result(content: str) -> list[RetrievalChunk]:
+    """工具结果若是检索 JSON，转成 RetrievalChunk —— 否则返回空。"""
+    text = content.strip()
+    if not text.startswith("{"):
+        return []
+    try:
+        payload = json.loads(text)
+    except json.JSONDecodeError:
+        return []
+    results = payload.get("results") if isinstance(payload, dict) else None
+    if not isinstance(results, list):
+        return []
+    chunks: list[RetrievalChunk] = []
+    for item in results[:10]:
+        if not isinstance(item, dict):
+            continue
+        try:
+            score = float(item.get("score", 0.0))
+        except (TypeError, ValueError):
+            score = 0.0
+        chunks.append(RetrievalChunk(
+            doc_id=str(item.get("doc_id") or item.get("id") or "unknown"),
+            score=max(0.0, min(1.0, score)),
+            text=str(item.get("text") or item.get("content") or "")[:2000],
+        ))
+    return chunks
+
+
 def from_langgraph(obj: dict[str, Any]) -> Trace:
     """LangGraph / LangChain 消息流：Human → AIMessage(tool_calls) → ToolMessage → AIMessage。
 
@@ -168,6 +197,7 @@ def from_langgraph(obj: dict[str, Any]) -> Trace:
     raw_messages = obj.get("messages") or []
     task = str(obj.get("task") or "")
     calls: list[ToolCall] = []
+    chunks: list[RetrievalChunk] = []
     pending: dict[str, ToolCall] = {}
     final = ""
     turns: list[Turn] = []
@@ -205,6 +235,8 @@ def from_langgraph(obj: dict[str, Any]) -> Trace:
             if call is None:
                 continue
             call.result = content
+            # 检索工具的返回值里可能带分数（如 {"results":[{"doc_id","score","text"}]}）
+            chunks.extend(_chunks_from_tool_result(content))
             lowered = content.lower()
             if any(k in lowered for k in ("不存在", "失败", "错误", "not found", "invalid")):
                 call.status = "error"
@@ -222,7 +254,7 @@ def from_langgraph(obj: dict[str, Any]) -> Trace:
         task=task,
         messages=turns,
         tool_calls=calls,
-        retrieval=[],
+        retrieval=chunks,
         final_answer=final,
         allowed_tools=[str(x) for x in allowed],
         forbidden_tools=[str(x) for x in forbidden],
