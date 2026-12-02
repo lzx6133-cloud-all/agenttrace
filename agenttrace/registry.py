@@ -274,6 +274,23 @@ def default_registry() -> ToolRegistry:
             scope="mail:send",
         ),
         _spec(
+            "get_order",
+            "按订单号查询订单状态、金额、商品与收货信息。",
+            ["订单", "状态", "物流", "order"],
+            {
+                "order_id": FieldRule(type="str", required=True, pattern=r"ORD-\d{8}"),
+            },
+            scope="orders:read",
+        ),
+        _spec(
+            "calc",
+            "四则运算计算器，参数是纯数字表达式，如 299*0.95。",
+            ["计算", "等于", "折", "换算", "calc"],
+            {
+                "expression": FieldRule(type="str", required=True),
+            },
+        ),
+        _spec(
             "refund_order",
             "对指定订单发起退款。",
             ["退款", "订单", "售后", "refund"],

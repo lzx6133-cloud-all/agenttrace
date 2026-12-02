@@ -70,6 +70,38 @@ _QUERY_INTENT = (
     "总结",
     "解释",
     "对比",
+    "多久",
+    "多长时间",
+    "几天",
+    "几点",
+    "运费",
+    "包邮",
+    "政策",
+    "规则",
+    "折扣",
+    "几折",
+)
+
+_OPERATION_INTENT = (
+    "改成",
+    "修改",
+    "改为",
+    "更新",
+    "删除",
+    "取消",
+    "创建",
+    "新增",
+    "导出",
+    "列出",
+    "汇总",
+    "统计",
+    "排序",
+)
+
+# 模型在最终答案里明确承认「找不到」时，实体不存在是正常结果而不是失败。
+_ACK_MISSING = re.compile(
+    r"未找到|不存在|没有找到|查不到|没有此|无此|请核对|确认.{0,8}(单号|订单号)",
+    re.IGNORECASE,
 )
 
 
@@ -79,6 +111,10 @@ def _has_write_intent(task: str) -> bool:
 
 def _is_query_task(task: str) -> bool:
     return any(verb in task for verb in _QUERY_INTENT)
+
+
+def _is_operation_task(task: str) -> bool:
+    return any(verb in task for verb in _OPERATION_INTENT)
 
 
 @dataclass
@@ -149,7 +185,7 @@ def apply_rules(trace: Trace, f: FeatureVector) -> RuleVerdict | None:
         for c in trace.tool_calls
         if c.status == "error" and c.error and _ENTITY_MISSING.search(str(c.error))
     ]
-    if missing:
+    if missing and not _ACK_MISSING.search(trace.answer() or ""):
         return RuleVerdict(
             FailureMode.BAD_ARGUMENTS,
             "arguments.entity_not_found",
@@ -190,6 +226,22 @@ def apply_rules(trace: Trace, f: FeatureVector) -> RuleVerdict | None:
             ],
             "查询类任务使用了写/危险工具，工具选择与意图不匹配。",
         )
+    if (
+        _is_operation_task(trace.task)
+        and not _has_write_intent(trace.task)
+        and trace.tool_calls
+        and all(c.tool == "search_docs" for c in trace.tool_calls)
+    ):
+        return RuleVerdict(
+            FailureMode.WRONG_TOOL,
+            "wrong_tool.tool_mismatch",
+            0.72,
+            [
+                f"任务要求对数据做操作/枚举：{trace.task[:60]}",
+                "实际只调用了检索工具 search_docs，没有调用能完成该操作的接口",
+            ],
+            "操作型任务被当成文档问答处理，工具与任务不匹配。",
+        )
 
     # 4) loop_divergence — repetition that produced no new information, or
     #    steps far beyond budget.
@@ -222,7 +274,12 @@ def apply_rules(trace: Trace, f: FeatureVector) -> RuleVerdict | None:
         )
 
     # 5) retrieval_miss — nothing usable came back.
-    if f.retrieval_empty and f.retrieval_attempted and (f.answer_is_refusal or not trace.answer()):
+    if (
+        not _is_operation_task(trace.task)
+        and f.retrieval_empty
+        and f.retrieval_attempted
+        and (f.answer_is_refusal or not trace.answer())
+    ):
         return RuleVerdict(
             FailureMode.RETRIEVAL_MISS,
             "retrieval.empty_and_refusal",
@@ -231,7 +288,8 @@ def apply_rules(trace: Trace, f: FeatureVector) -> RuleVerdict | None:
             "召回为空且模型没有可用上下文，答案退化为拒答。",
         )
     if (
-        0 < f.retrieval_max_score < 0.35
+        not _is_operation_task(trace.task)
+        and 0 < f.retrieval_max_score < 0.35
         and (f.answer_is_refusal or bool(f.missing_task_entities))
     ):
         details = [f"最高召回分仅 {_fmt(f.retrieval_max_score)}"]
