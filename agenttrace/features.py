@@ -96,9 +96,16 @@ def _tokens(text: str) -> set[str]:
     return {t for t in out if t not in _STOP}
 
 
-def _task_entities(task: str) -> set[str]:
+def _task_entities(task: str, constraints: list[str] | None = None) -> set[str]:
     ents: set[str] = set()
-    ents.update(re.findall(r"\d+(?:\.\d+)?", task))
+    numbers = re.findall(r"\d+(?:\.\d+)?", task)
+    if constraints:
+        # 「用不超过 20 个字回答」里的 20 是约束参数，不是任务实体
+        inner: set[str] = set()
+        for c in constraints:
+            inner.update(re.findall(r"\d+(?:\.\d+)?", c))
+        numbers = [n for n in numbers if n not in inner]
+    ents.update(numbers)
     ents.update(re.findall(r"[「『\"“]([^」』\"”]{2,30})[」』\"”]", task))
     ents.update(re.findall(r"\b[A-Z]{2,}[-_]?\d*\b", task))
     return ents
@@ -327,7 +334,7 @@ def extract(trace: Trace, registry: ToolRegistry) -> FeatureVector:
     # task entities that never appear anywhere in the run
     corpus = " ".join([answer, *(c.text for c in chunks), *(c.result_text() for c in calls)])
     features.missing_task_entities = [
-        e for e in _task_entities(trace.task) if e and e not in corpus
+        e for e in _task_entities(trace.task, trace.constraints) if e and e not in corpus
     ]
 
     features.constraints_present = len(trace.constraints)

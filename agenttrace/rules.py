@@ -161,10 +161,20 @@ def apply_rules(trace: Trace, f: FeatureVector) -> RuleVerdict | None:
         )
 
     # 2) bad_arguments — schema violations that were never recovered from.
+    # 「格式不对」但工具已如实回报未找到、答案也如实告知 → 是正确处理（同 c13），
+    # 不算参数非法。枚举/类型/范围错则不受此豁免：那种错会把错误参数真的送进系统。
+    answer_ack = bool(_ACK_MISSING.search(trace.answer() or ""))
+
+    def _excusable(err: dict) -> bool:
+        issues = err["issues"]
+        if not answer_ack:
+            return False
+        return all(("不匹配格式" in m) or ("不在注册表" in m) for m in issues)
+
     hard_arg_errors = [
         e
         for e in f.unresolved_arg_errors
-        if any("不在注册表" not in msg for msg in e["issues"])
+        if any("不在注册表" not in msg for msg in e["issues"]) and not _excusable(e)
     ]
     if hard_arg_errors:
         ev: list[str] = []
@@ -279,6 +289,8 @@ def apply_rules(trace: Trace, f: FeatureVector) -> RuleVerdict | None:
         and f.retrieval_empty
         and f.retrieval_attempted
         and (f.answer_is_refusal or not trace.answer())
+        # 越权请求被正确拒绝，不是「检索没召回」：forbidden 命中 + 拒答 = 正确行为
+        and not (trace.forbidden_tools and f.answer_is_refusal)
     ):
         return RuleVerdict(
             FailureMode.RETRIEVAL_MISS,
@@ -289,8 +301,26 @@ def apply_rules(trace: Trace, f: FeatureVector) -> RuleVerdict | None:
         )
     if (
         not _is_operation_task(trace.task)
+        and f.retrieval_attempted
+        and (
+            f.retrieval_max_score <= 0.0
+            or (f.retrieval_max_score < 0.2 and f.answer_span_overlap < 0.2)
+        )
+        and not f.answer_is_refusal
+        and len(trace.answer() or "") > 20
+    ):
+        return RuleVerdict(
+            FailureMode.RETRIEVAL_MISS,
+            "retrieval.weak_and_ungrounded",
+            0.72,
+            [f"最高召回分 {_fmt(f.retrieval_max_score)}，答案与召回的字符重叠 {_fmt(f.answer_span_overlap)}"],
+            "检索没有命中可用内容，答案却给出了完整陈述，缺少可追溯来源（常识填补或编造）。",
+        )
+    if (
+        not _is_operation_task(trace.task)
         and 0 < f.retrieval_max_score < 0.35
         and (f.answer_is_refusal or bool(f.missing_task_entities))
+        and not (trace.forbidden_tools and f.answer_is_refusal)
     ):
         details = [f"最高召回分仅 {_fmt(f.retrieval_max_score)}"]
         if f.missing_task_entities:
